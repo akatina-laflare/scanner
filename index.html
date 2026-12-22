@@ -273,6 +273,11 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 .tgl .sw{flex:0 0 auto;width:42px;height:25px;border-radius:13px;background:rgba(255,255,255,.18);position:relative;transition:background .2s}
 .tgl .sw::after{content:'';position:absolute;top:2.5px;left:2.5px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .tgl[aria-pressed="true"] .sw{background:#5ee8cf}.tgl[aria-pressed="true"] .sw::after{transform:translateX(17px)}
+.pc-p{font-size:14.5px;line-height:1.5;color:var(--muted);margin:0 4px 14px}.pc-p b{color:var(--text);font-weight:600;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+.pc-code{width:100%;height:54px;border-radius:16px;border:1px solid var(--stroke);background:rgba(0,0,0,.25);color:var(--text);font:700 21px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.05em;text-align:center;text-transform:uppercase;outline:none;-webkit-user-select:text;user-select:text}
+.pc-code:focus{border-color:var(--accent2)}.pc-code::placeholder{color:rgba(243,245,251,.28)}
+.pc-go{width:100%;height:50px;margin-top:10px;border-radius:16px;font-weight:650;background:linear-gradient(135deg,#8ea6ff,#5ee8cf);color:#081020}
+.pc-un{width:100%;height:44px;margin-top:6px;color:var(--muted);font-size:14.5px}
 .modal-wrap{display:grid;place-items:center;padding:24px;z-index:9}
 .modal{width:100%;max-width:330px;padding:22px;text-align:center;background:rgba(28,34,54,.78);animation:up .25s cubic-bezier(.2,.9,.3,1)}
 .modal p{font-size:16px;line-height:1.45;margin-bottom:18px}
@@ -587,10 +592,30 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stro
       <span>Backup su iCloud o File<small>Un unico file con tutte le scansioni. Scegli “Salva su File” → iCloud Drive</small></span>
     </button>
     <button class="tgl" id="autoCloudBtn" aria-pressed="false"><span class="sw"></span><span>Copia ogni scansione su iCloud<small>Dopo ogni Salva ti propongo subito il PDF: tocca “Salva su File” e scegli Scrivania › Scansioni (iPhone poi se la ricorda)</small></span></button>
+    <button class="row-btn" id="pcBtn">
+      <span class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="2.2"/><path d="M12 16.5V20M8.5 20h7M12 13V8.2M9.8 10.2L12 8l2.2 2.2"/></svg></span>
+      <span>Manda al PC<small id="pcSum">Ogni scansione arriva da sola in una cartella del computer</small></span>
+    </button>
     <button class="row-btn" id="backupRestore">
       <span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg></span>
       <span>Ripristina backup<small>Apri un file di backup salvato in precedenza</small></span>
     </button>
+  </div>
+</div>
+<div id="pcSheet" class="overlay sheet-wrap hidden">
+  <div class="sheet glass">
+    <div class="grab"></div>
+    <h3>Manda al PC</h3>
+    <div id="pcOff">
+      <p class="pc-p">Sul computer apri con Edge o Chrome <b id="pcUrl"></b> e scegli la cartella. Poi scrivi qui il codice che vedi.</p>
+      <input id="pcCode" class="pc-code" placeholder="XXXX-XXXX-XXXX" maxlength="14" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" aria-label="Codice del PC">
+      <button class="pc-go" id="pcGo">Collega</button>
+    </div>
+    <div id="pcOn">
+      <p class="pc-p" id="pcState"></p>
+      <button class="pc-go" id="pcNow">Invia adesso</button>
+      <button class="pc-un" id="pcUnlink">Scollega il PC</button>
+    </div>
   </div>
 </div>
 <input id="restoreInput" type="file" accept=".zip,application/zip" hidden>
@@ -612,7 +637,7 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 const $ = s => document.querySelector(s);
 const raf = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 const FILTERS = [['auto','Auto'],['color','Colore'],['magic','Documento'],['enhance','Grigio'],['bw','B/N'],['original','Originale']];
-const APP_VERSION = '35';
+const APP_VERSION = '36';
 const FULL = [[0,0],[1,0],[1,1],[0,1]];
 const ICON = {
   left:'<svg class="i" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></svg>',
@@ -1709,6 +1734,7 @@ $('#editBtn').onclick = () => { if (PSEL.on) { pselExit(); return; } editMode = 
 $('#docName').addEventListener('change', e => {
   const d = getDoc(openId); if (!d) return;
   const v = e.target.value.trim();
+  pcSoon();
   if (v) { d.name = v; d.autoName = false; }
   else { d.name = defaultName(); d.autoName = true; d.autoFrom = null; }
   d.updatedAt = Date.now();
@@ -3273,6 +3299,7 @@ $('#autoCloudBtn').onclick = async () => {
 };
 syncAutoCloud();
 async function cloudCopy(docId, jpg) {
+  if (jpg) pcJpg(docId);
   if (!autoCloud) return;
   if (folderApp) { cloudSoon(docId, jpg); return; }
   const d = getDoc(docId); if (!d || !docPages(d.id).length) return;
@@ -3298,6 +3325,7 @@ let folderAt = lsJson('scanner-folder-at', {}), folderFiles = lsJson('scanner-fo
 let folderBusy = false; const folderT = {};
 const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(s); };
 function cloudSoon(docId, jpg) {
+  pcSoon();
   if (!folderApp || !autoCloud || folderBusy || !docId) return;
   clearTimeout(folderT[docId]); folderT[docId] = setTimeout(() => folderWrite(docId, jpg), 2500);
 }
@@ -3379,12 +3407,115 @@ if (folderApp) {
   (async () => { await new Promise(r => setTimeout(r, 1500)); if (autoCloud) folderImport(); else { try { const name = await folderCall({ cmd: 'status' }); if (name) { autoCloud = true; syncAutoCloud(); try { localStorage.setItem('scanner-auto-cloud', '1'); } catch (e) {} folderImport(); } } catch (e) {} } })();
 }
 
+/* ---------------- invio diretto al PC (pc.html) ---------------- */
+// Il PC si abbina una volta sola con un codice. Le scansioni passano direttamente da qui al PC, cifrate.
+// Se il PC è spento restano in attesa: si confrontano data di modifica e nome con quelli dell'ultimo invio riuscito.
+let pc = lsJson('scanner-pc', null), pcLink = null, pcT = 0, pcRunning = false, pcAgain = false, pcTold = false, pcMsg = '';
+const pcJpg = id => { if (pc) { pc.jpg = [...(pc.jpg || []), id]; lsSave('scanner-pc', pc); } };
+const pcSig = d => (d.updatedAt || d.createdAt || 0) + '|' + fileBase(d.name); // cambia se cambiano le pagine o il nome
+const pcTodo = () => pc ? docs.filter(d => docPages(d.id).length && pc.at[d.id] !== pcSig(d)) : [];
+function pcSoon(ms = 2500) { if (!pc) return; clearTimeout(pcT); pcT = setTimeout(pcRun, ms); }
+function pcRender() {
+  $('#pcOff').classList.toggle('hidden', !!pc); $('#pcOn').classList.toggle('hidden', !pc);
+  const n = pcTodo().length;
+  const wait = n === 1 ? '1 scansione in attesa' : n + ' scansioni in attesa';
+  $('#pcSum').textContent = !pc ? 'Ogni scansione arriva da sola in una cartella del computer' : n ? wait : 'Collegato · tutto inviato';
+  if (pc) $('#pcState').textContent = pcMsg || (n ? wait + '. Partono da sole quando il PC è acceso con Scanner PC aperto.' : `Ogni scansione va da sola nella cartella “${pc.folder}” del PC. È tutto inviato.`);
+  $('#pcNow').disabled = pcRunning || !n;
+}
+// apre il canale cifrato; chi risponde deve conoscere lo stesso codice
+async function pcOpen(link) {
+  if (!window.peerjs) await loadScript('peerjs.min.js');
+  const peer = new peerjs.Peer(PCLink.options());
+  try {
+    return await new Promise((res, rej) => {
+      const t = setTimeout(() => rej(new Error('Il PC non risponde')), 20000), no = m => { clearTimeout(t); rej(new Error(m)); };
+      peer.on('error', e => no(e.type === 'peer-unavailable' ? 'PC non trovato' : 'Collegamento non riuscito'));
+      peer.on('open', () => {
+        const conn = peer.connect(link.id, { reliable: true, serialization: 'raw' }), ch = new PCLink.Channel(conn, link.key, 'tel'), r = PCLink.nonce();
+        ch.onclose = () => no('Collegamento interrotto');
+        ch.onjson = m => {
+          if (m.t !== 'hello' || m.r !== r) return ch.close();
+          clearTimeout(t); ch.session = r + m.s; res({ ch, ready: m.ready, folder: m.folder, end: () => { ch.onclose = () => {}; ch.close(); peer.destroy(); } });
+        };
+        conn.on('open', () => ch.json({ t: 'hi', r }).catch(() => {}));
+      });
+    });
+  } catch (e) { peer.destroy(); throw e; }
+}
+async function pcSend(l, d, onStep) {
+  const at = pcSig(d), jpg = (pc.jpg || []).includes(d.id);
+  const blob = jpg ? docPages(d.id)[0].processed : await buildPDF(d.id, null, null, true), tid = PCLink.nonce();
+  await new Promise((res, rej) => {
+    let t; const alive = () => { clearTimeout(t); t = setTimeout(() => rej(new Error('Il PC non risponde')), 45000); }; alive();
+    const end = (f, v) => { clearTimeout(t); f(v); };
+    l.ch.onclose = () => end(rej, new Error('Collegamento interrotto'));
+    l.ch.onjson = m => { if (m.tid === tid) m.t === 'ok' ? end(res) : end(rej, new Error('Il PC non riesce a salvare: controlla Scanner PC')); };
+    (async () => {
+      await l.ch.json({ t: 'file', id: d.id, tid, name: fileBase(d.name) + (jpg ? '.jpg' : '.pdf'), size: blob.size });
+      await l.ch.blob(blob, p => { alive(); onStep(p); });
+      await l.ch.json({ t: 'end' });
+    })().catch(e => end(rej, e));
+  });
+  if (pc) { pc.at[d.id] = at; lsSave('scanner-pc', pc); }
+}
+async function pcRun() {
+  if (!pc) return;
+  if (pcRunning) { pcAgain = true; return; }
+  if (!pcTodo().length) { pcRender(); return; }
+  if (naming.size) return pcSoon(); // aspetto che abbiano il nome giusto
+  pcRunning = true; pcAgain = false; let l = null, n = 0, err = null; const mine = pc;
+  try {
+    pcMsg = 'Cerco il PC…'; pcRender();
+    if (!window.PCLink) await loadScript('pc-link.js');
+    pcLink = pcLink || await PCLink.derive(pc.code);
+    l = await pcOpen(pcLink);
+    if (!l.ready) throw new Error('Sul PC riattiva la cartella');
+    if (pc === mine && l.folder !== pc.folder) { pc.folder = l.folder; lsSave('scanner-pc', pc); }
+    for (let d; pc === mine && (d = pcTodo().find(x => !naming.has(x.id)));) {
+      await pcSend(l, d, p => { pcMsg = `Invio “${d.name}” ${Math.round(p * 100)}%`; pcRender(); }); n++;
+    }
+  } catch (e) { console.warn(e); err = e; }
+  finally { if (l) l.end(); pcRunning = false; pcMsg = ''; }
+  if (n) { toast(n === 1 ? 'Inviata al PC' : n + ' scansioni inviate al PC'); pcTold = false; }
+  else if (err && pc === mine && !document.hidden && !pcTold) { pcTold = true; toast(err.message + ' · invio più tardi'); }
+  pcRender();
+  if (pc && !document.hidden && pcTodo().length) pcSoon(err ? 30000 : 1500); else if (pcAgain) pcSoon();
+}
+$('#pcBtn').onclick = () => { $('#backupSheet').classList.add('hidden'); $('#pcUrl').textContent = (location.host + location.pathname.replace(/index\.html$/, '')) + 'pc.html'; pcRender(); $('#pcSheet').classList.remove('hidden'); };
+$('#pcSheet').onclick = e => { if (e.target.id === 'pcSheet') $('#pcSheet').classList.add('hidden'); };
+$('#pcCode').oninput = e => { const v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12); e.target.value = v.replace(/(.{4})(?=.)/g, '$1-'); };
+$('#pcCode').onkeydown = e => { if (e.key === 'Enter') $('#pcGo').click(); };
+$('#pcGo').onclick = async () => {
+  let l = null; $('#pcCode').blur(); busy('Cerco il PC…');
+  try {
+    if (!window.PCLink) await loadScript('pc-link.js');
+    const code = PCLink.clean($('#pcCode').value);
+    if (!PCLink.valid(code)) throw new Error('Codice non valido: ricontrollalo');
+    const link = await PCLink.derive(code); l = await pcOpen(link);
+    if (!l.ready) throw new Error('Sul PC scegli prima la cartella');
+    const old = docs.filter(d => docPages(d.id).length), at = {}, folder = l.folder; l.end(); l = null; busy(false);
+    if (old.length && !(await ask(old.length === 1 ? 'PC collegato. Mando anche la scansione già in archivio?' : `PC collegato. Mando anche le ${old.length} scansioni già in archivio?`, 'Sì, manda', false))) for (const d of old) at[d.id] = pcSig(d);
+    pc = { code, folder, at, jpg: [] }; pcLink = link; pcTold = false; lsSave('scanner-pc', pc);
+    $('#pcCode').value = ''; pcRender(); toast('PC collegato'); pcSoon(500);
+  } catch (e) { busy(false); toast(e.message); }
+  finally { if (l) l.end(); busy(false); }
+};
+$('#pcNow').onclick = () => { pcTold = false; pcRun(); };
+$('#pcUnlink').onclick = async () => {
+  if (!(await ask('Scollegare il PC? I file già arrivati restano nella cartella.', 'Scollega'))) return;
+  pc = pcLink = null; clearTimeout(pcT); try { localStorage.removeItem('scanner-pc'); } catch (e) {} pcRender();
+};
+document.addEventListener('visibilitychange', () => { if (!document.hidden) pcSoon(1000); });
+window.addEventListener('online', () => pcSoon(1500));
+if (folderApp) $('#pcBtn').classList.add('hidden'); // l'app per iPhone scrive già da sola nella sua cartella
+
 /* ---------------- tasto Indietro (Android) e gesto Indietro del browser ---------------- */
 // finché è aperta una schermata, c'è una voce in più nella cronologia: "Indietro" chiude la schermata invece di uscire dall'app
 const vis = id => !$('#' + id).classList.contains('hidden');
 function backAction() {
   if (vis('modal')) { $('#modalCancel').click(); return true; }
-  for (const id of ['scanSheet', 'sheet', 'idSheet', 'sigPad', 'backupSheet']) if (vis(id)) { $('#' + id).classList.add('hidden'); return true; }
+  for (const id of ['scanSheet', 'sheet', 'idSheet', 'sigPad', 'pcSheet', 'backupSheet']) if (vis(id)) { $('#' + id).classList.add('hidden'); return true; }
   if (vis('signer')) { closeSigner(); return true; }
   if (vis('idphoto')) { idClose(); return true; }
   if (vis('editor')) { $('#edCancel').click(); return true; }
@@ -3393,7 +3524,7 @@ function backAction() {
   if (vis('archive')) { SEL.on ? selExit() : $('#archBack').click(); return true; }
   return false;
 }
-const anyOpen = () => ['scanSheet', 'sheet', 'idSheet', 'sigPad', 'backupSheet', 'signer', 'idphoto', 'editor', 'viewer', 'docview', 'archive'].some(vis);
+const anyOpen = () => ['scanSheet', 'sheet', 'idSheet', 'sigPad', 'pcSheet', 'backupSheet', 'signer', 'idphoto', 'editor', 'viewer', 'docview', 'archive'].some(vis);
 function guardHistory() { if (anyOpen() && !(history.state && history.state.scanner)) try { history.pushState({ scanner: 1 }, ''); } catch (e) {} }
 window.addEventListener('popstate', () => { backAction(); setTimeout(guardHistory, 0); });
 {
@@ -3444,7 +3575,7 @@ swipeBack($('#viewer'), () => closeViewer(), t => Z.s <= 1 && (t.clientX < 30 ||
 /* ---------------- backup su iCloud / File ---------------- */
 const ZIP_SRC = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
 async function getZip() { if (!window.JSZip) await loadScript(ZIP_SRC); return window.JSZip; }
-$('#backupBtn').onclick = () => $('#backupSheet').classList.remove('hidden');
+$('#backupBtn').onclick = () => { pcRender(); $('#backupSheet').classList.remove('hidden'); };
 $('#backupSheet').onclick = e => { if (e.target.id === 'backupSheet') $('#backupSheet').classList.add('hidden'); };
 $('#backupMake').onclick = async () => {
   const live = docs.filter(d => docPages(d.id).length);
@@ -3539,6 +3670,7 @@ if ('serviceWorker' in navigator) {
   if (readOk) for (const d of [...docs]) if (!docPages(d.id).length) { docs = docs.filter(x => x !== d); safe(store.del('docs', d.id)); }
   if (currentId && !getDoc(currentId)) currentId = null;
   renderHome();
+  pcRender(); pcSoon(3000); // scansioni rimaste in attesa del PC
   indexSoon(6000); // legge con calma il testo delle pagine per la ricerca
 })();
 </script>

@@ -2,7 +2,8 @@
 // La pagina viene presa dalla rete quando c'è (così arrivano gli aggiornamenti),
 // altrimenti dalla copia salvata. Librerie e modelli scaricati una volta restano in memoria.
 const CACHE = 'scanner-offline-v1';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png',
+  './pc.html', './pc.webmanifest', './pc-link.js', './peerjs.min.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -28,7 +29,7 @@ self.addEventListener('fetch', e => {
         const res = await fetch(req);
         if (res.ok) {
           const copy = res.clone(), c = await caches.open(CACHE);
-          await c.put(req.mode === 'navigate' || url.pathname.endsWith('/') ? './' : req, copy);
+          await c.put(url.pathname.endsWith('/pc.html') ? './pc.html' : req.mode === 'navigate' || url.pathname.endsWith('/') ? './' : req, copy);
         }
         return res;
       } catch (_) {

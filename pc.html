@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070b14">
+<title>Scanner PC</title>
+<link rel="manifest" href="pc.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:dark;--text:#f3f5fb;--muted:rgba(243,245,251,.66);--stroke:rgba(255,255,255,.16);--ok:#5ee8cf;--warn:#ffc46b}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{min-height:100%;background:radial-gradient(1000px 700px at 0% -10%,#25307a 0%,transparent 60%),radial-gradient(900px 700px at 110% 110%,#0f4a50 0%,transparent 58%),#070b14;background-attachment:fixed}
+body{font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,sans-serif;color:var(--text);font-size:16px;line-height:1.5}
+main{max-width:560px;margin:0 auto;padding:40px 20px 56px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:24px}
+header img{width:46px;height:46px;border-radius:13px}
+h1{font-size:25px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+#status{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14.5px}
+#status::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--warn);flex:none}
+#status.ok::before{background:var(--ok)}
+section{background:rgba(255,255,255,.075);border:1px solid var(--stroke);border-radius:22px;padding:22px;margin-bottom:14px}
+h2{font-size:17px;font-weight:650;margin-bottom:6px}
+p{color:var(--muted);font-size:15px}
+p b{color:var(--text);font-weight:600}
+button{font:inherit;color:inherit;border:1px solid var(--stroke);background:rgba(255,255,255,.08);border-radius:14px;padding:11px 18px;font-weight:600;cursor:pointer}
+button:hover{background:rgba(255,255,255,.14)}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--ok);outline-offset:3px}
+.go{background:linear-gradient(135deg,#8ea6ff,#5ee8cf);color:#081020;border-color:transparent;margin-top:16px}
+.go:hover{background:linear-gradient(135deg,#a3b7ff,#7cf0db)}
+.link{background:none;border:0;padding:0;color:var(--muted);font-weight:500;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.link:hover{background:none;color:var(--text)}
+#code{font-family:Consolas,ui-monospace,Menlo,monospace;font-size:clamp(25px,7vw,37px);font-weight:700;letter-spacing:.04em;text-align:center;padding:18px 6px;margin:16px 0;background:rgba(0,0,0,.28);border-radius:16px;user-select:all;white-space:nowrap}
+.row{display:flex;justify-content:space-between;align-items:center;gap:14px}
+.row>div{min-width:0}
+#folder{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ul{list-style:none;margin-top:8px}
+li{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-top:1px solid rgba(255,255,255,.1);font-size:15px}
+li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+li time{color:var(--muted);flex:none}
+summary{cursor:pointer;font-weight:600}
+ol{margin:12px 0 0 20px;color:var(--muted);font-size:15px}
+ol li{display:list-item;border:0;padding:3px 0}
+#err{border-color:rgba(255,196,107,.5)}
+</style>
+</head>
+<body>
+<main>
+  <header><img src="icon-192.png" alt=""><div><h1>Scanner PC</h1><div id="status" role="status">Avvio…</div></div></header>
+
+  <section id="err" hidden><h2 id="errT"></h2><p id="errP"></p></section>
+
+  <section id="inst" hidden>
+    <h2>Installa Scanner PC</h2>
+    <p>Diventa un programma con la sua finestra e la sua icona. Puoi usare anche l’icona di installazione a destra nella barra dell’indirizzo.</p>
+    <button class="go" id="install">Installa</button>
+  </section>
+
+  <section id="setup" hidden>
+    <h2>Scegli dove salvare le scansioni</h2>
+    <p>Nella finestra che si apre vai in <b>Documenti</b>, crea una nuova cartella <b>Scansioni</b> e selezionala.</p>
+    <button class="go" id="pick">Scegli la cartella</button>
+  </section>
+
+  <section id="resume" hidden>
+    <h2>Riattiva la cartella</h2>
+    <p>Il browser chiede di confermare l’accesso a <b id="resName"></b>. Scegli <b>Consenti a ogni visita</b>, così non lo chiederà più.</p>
+    <button class="go" id="allow">Riattiva</button>
+  </section>
+
+  <section id="pair" hidden>
+    <h2>Collega l’iPhone</h2>
+    <p>Sull’iPhone apri Scanner, vai in <b>Archivio</b>, tocca la <b>nuvola</b> in alto, poi <b>Manda al PC</b>, e scrivi questo codice. Si fa una volta sola.</p>
+    <div id="code"></div>
+    <button class="link" id="newCode">Crea un nuovo codice</button>
+  </section>
+
+  <section id="ready" hidden>
+    <div class="row"><div><p>Le scansioni arrivano in</p><div id="folder"></div></div><button id="change">Cambia</button></div>
+  </section>
+
+  <section id="recent" hidden><h2>Ultime arrivate</h2><ul id="list"></ul></section>
+
+  <section id="auto" hidden>
+    <details><summary>Aprilo da solo all’accensione del PC</summary>
+      <p style="margin-top:12px"><b>Chrome</b></p>
+      <ol>
+        <li>Installa Scanner PC.</li>
+        <li>Scrivi <b>chrome://apps</b> nella barra dell’indirizzo di Chrome e premi Invio.</li>
+        <li>Clic destro su Scanner PC, poi <b>Avvia app all’accesso</b>.</li>
+      </ol>
+      <p style="margin-top:12px"><b>Edge</b></p>
+      <ol>
+        <li>Installa Scanner PC.</li>
+        <li>Nella finestra che appare spunta <b>Avvio automatico all’accesso al dispositivo</b>.</li>
+      </ol>
+      <p style="margin-top:12px">Poi lascialo aperto: puoi ridurlo a icona.</p>
+    </details>
+  </section>
+  <button class="link" id="showCode" hidden>Mostra il codice per collegare un altro iPhone</button>
+</main>
+<script src="peerjs.min.js"></script>
+<script src="pc-link.js"></script>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const show = (id, on) => { $('#' + id).hidden = !on; };
+
+/* memoria: cartella scelta e file già scritti */
+const db = new Promise((res, rej) => { const r = indexedDB.open('scanner-pc', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const kv = async (mode, fn) => { const d = await db; return new Promise((res, rej) => { const t = d.transaction('kv', mode), q = fn(t.objectStore('kv')); t.oncomplete = () => res(q.result); t.onerror = t.onabort = () => rej(t.error); }); };
+const get = k => kv('readonly', s => s.get(k)), set = (k, v) => kv('readwrite', s => s.put(v, k));
+
+let folder = null, granted = false, paired = false, code = '', link = null, peer = null, online = false, forceCode = false, files = {}, recent = [], channels = new Set();
+
+function render() {
+  show('setup', !folder); show('resume', !!folder && !granted);
+  show('pair', granted && (!paired || forceCode)); show('ready', granted); show('auto', granted && paired);
+  show('showCode', granted && paired && !forceCode); show('recent', granted && recent.length > 0);
+  if (folder) $('#folder').textContent = $('#resName').textContent = folder.name;
+  $('#code').textContent = PCLink.pretty(code);
+  $('#list').replaceChildren(...recent.slice(0, 8).map(r => {
+    const li = document.createElement('li'), a = document.createElement('span'), t = document.createElement('time');
+    a.textContent = r.name; const d = new Date(r.at), today = d.toDateString() === new Date().toDateString();
+    t.textContent = d.toLocaleString('it-IT', today ? { hour: '2-digit', minute: '2-digit' } : { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    li.append(a, t); return li;
+  }));
+  const s = $('#status'); s.className = granted && online ? 'ok' : '';
+  s.textContent = !folder ? 'Da configurare' : !granted ? 'In pausa: serve una conferma' : !online ? 'Mi collego a internet…' : paired ? 'Pronto a ricevere' : 'In attesa dell’iPhone';
+}
+function fail(t, p) { $('#errT').textContent = t; $('#errP').textContent = p; show('err', true); }
+
+/* cartella */
+async function choose() {
+  let h;
+  try { h = await showDirectoryPicker({ id: 'scansioni', mode: 'readwrite', startIn: 'documents' }); }
+  catch (e) { if (e.name !== 'AbortError') fail('Cartella non disponibile', 'Il browser non può usare questa cartella: creane una nuova dentro Documenti.'); return; }
+  folder = h; granted = (await h.queryPermission({ mode: 'readwrite' })) === 'granted' || (await h.requestPermission({ mode: 'readwrite' })) === 'granted';
+  files = {}; await set('folder', h); await set('files', files); show('err', false); render(); connect();
+}
+$('#pick').onclick = $('#change').onclick = choose;
+$('#allow').onclick = async () => {
+  try { granted = (await folder.requestPermission({ mode: 'readwrite' })) === 'granted'; } catch (e) { console.warn(e); }
+  render(); connect();
+};
+
+/* scrittura dei file */
+function safeName(n) {
+  n = String(n || '').normalize('NFC').replace(/[\u0000-\u001f\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const m = n.match(/^(.*?)\.(pdf|jpg)$/i); let base = (m ? m[1] : n).replace(/^[. ]+|[. ]+$/g, '').slice(0, 120).trim() || 'Scansione';
+  if (/^(con|prn|aux|nul|com\d|lpt\d)$/i.test(base)) base += ' documento';
+  return [base, '.' + (m ? m[2].toLowerCase() : 'pdf')];
+}
+const stat = async n => { try { return await (await folder.getFileHandle(n)).getFile(); } catch (e) { if (e.name === 'NotFoundError') return null; if (e.name === 'TypeMismatchError') return {}; throw e; } };
+async function save(id, name, parts) {
+  const [base, ext] = safeName(name), old = files[id];
+  // la versione precedente si sostituisce solo se sul PC nessuno l'ha modificata
+  const was = old && await stat(old.name), mine = !!was && was.size === old.size && was.lastModified === old.at;
+  let final = base + ext, i = 2;
+  while (!(mine && final.toLowerCase() === old.name.toLowerCase()) && await stat(final)) final = `${base} (${i++})${ext}`;
+  const h = await folder.getFileHandle(final, { create: true });
+  try { const w = await h.createWritable(); try { await w.write(new Blob(parts)); } catch (e) { await w.abort().catch(() => {}); throw e; } await w.close(); }
+  catch (e) { if (!(mine && final.toLowerCase() === old.name.toLowerCase())) await folder.removeEntry(final).catch(() => {}); throw e; }
+  const f = await h.getFile();
+  if (mine && final.toLowerCase() !== old.name.toLowerCase()) await folder.removeEntry(old.name).catch(() => {});
+  files[id] = { name: final, size: f.size, at: f.lastModified }; await set('files', files);
+  recent = [{ name: final, at: Date.now() }, ...recent.filter(r => r.name !== final && !(mine && r.name === old.name))].slice(0, 30);
+  await set('recent', recent); return final;
+}
+let writing = Promise.resolve();
+const inTurn = fn => { const p = writing.then(fn); writing = p.catch(() => {}); return p; };
+
+/* collegamento */
+function accept(conn) {
+  const ch = new PCLink.Channel(conn, link.key, 'pc'); channels.add(ch);
+  let cur = null, hello = false;
+  const idle = setTimeout(() => { if (!hello) ch.close(); }, 20000);
+  ch.onclose = () => { clearTimeout(idle); channels.delete(ch); };
+  ch.onjson = async m => {
+    if (!hello) {
+      if (m.t !== 'hi') return ch.close();
+      hello = true; const s = PCLink.nonce();
+      ch.json({ t: 'hello', r: m.r, s, ready: granted, folder: folder ? folder.name : '' }, () => { ch.session = m.r + s; }).catch(() => {});
+      await ch.tx;
+      if (!paired && granted) { paired = true; localStorage.setItem('pc-paired', '1'); }
+      forceCode = false; render(); return;
+    }
+    if (m.t === 'file') { cur = { ...m, parts: [], got: 0 }; if (!(m.size > 0 && m.size < 1.5e9)) ch.close(); }
+    else if (m.t === 'end' && cur) {
+      const f = cur; cur = null;
+      try {
+        if (f.got !== f.size) throw new Error('File incompleto');
+        const name = await inTurn(() => save(String(f.id), f.name, f.parts));
+        await ch.json({ t: 'ok', tid: f.tid, name }); show('err', false); render();
+      } catch (e) {
+        console.warn(e);
+        if (e.name === 'NotAllowedError') { granted = false; render(); }
+        else fail('Non riesco a salvare nella cartella', e.name === 'NotFoundError' ? 'La cartella è stata spostata o cancellata: scegline un’altra con “Cambia”.' : 'Controlla lo spazio libero sul disco. La scansione resta in attesa sull’iPhone.');
+        await ch.json({ t: 'no', tid: f.tid });
+      }
+    }
+  };
+  ch.ondata = u => { if (!cur) return ch.close(); cur.parts.push(u); cur.got += u.length; if (cur.got > cur.size) ch.close(); };
+}
+let starting = false;
+async function connect() {
+  if (!folder || starting || (peer && !peer.destroyed)) return;
+  starting = true;
+  try {
+    link = link || await PCLink.derive(code);
+    const p = peer = new peerjs.Peer(link.id, PCLink.options());
+    p.on('open', () => { online = true; render(); });
+    p.on('connection', accept);
+    p.on('disconnected', () => { if (p === peer) { online = false; render(); } });
+    p.on('error', e => { console.warn(e.type); if (p === peer && e.type !== 'peer-unavailable' && e.type !== 'webrtc') { online = false; p.destroy(); render(); } });
+  } finally { starting = false; }
+}
+function tick() {
+  if (!folder) return;
+  if (!peer || peer.destroyed) return void connect();
+  if (peer.disconnected) { try { peer.reconnect(); } catch (e) { peer.destroy(); } return; }
+  try { peer.socket.send({ type: 'HEARTBEAT' }); } catch (e) {} // tiene vivo il contatto anche con la finestra ridotta a icona
+}
+$('#newCode').onclick = () => {
+  if (paired && !confirm('Con un codice nuovo gli iPhone già collegati si scollegano. Continuare?')) return;
+  code = PCLink.makeCode(); localStorage.setItem('pc-code', code); localStorage.removeItem('pc-paired');
+  paired = false; link = null; online = false; for (const c of [...channels]) c.close(); if (peer) peer.destroy(); render(); connect();
+};
+$('#showCode').onclick = () => { forceCode = true; render(); };
+let prompt0 = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt0 = e; show('inst', true); });
+addEventListener('appinstalled', () => show('inst', false));
+$('#install').onclick = async () => { if (prompt0) { prompt0.prompt(); prompt0 = null; show('inst', false); } };
+
+/* avvio: una sola finestra attiva alla volta */
+(async () => {
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (!window.showDirectoryPicker) { $('#status').textContent = 'Browser non adatto'; return fail('Apri questa pagina con Edge o Chrome', 'Questo browser non può salvare da solo in una cartella. Microsoft Edge è già installato su Windows.'); }
+  await new Promise(go => navigator.locks.request('scanner-pc', { ifAvailable: true }, l => {
+    if (l) { go(); return new Promise(() => {}); }
+    $('#status').textContent = 'Già aperto'; fail('Scanner PC è già aperto', 'È attivo in un’altra finestra o scheda: puoi chiudere questa.');
+  }));
+  code = localStorage.getItem('pc-code') || PCLink.makeCode(); localStorage.setItem('pc-code', code);
+  paired = localStorage.getItem('pc-paired') === '1';
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+  folder = await get('folder') || null; files = await get('files') || {}; recent = await get('recent') || [];
+  if (folder) granted = (await folder.queryPermission({ mode: 'readwrite' })) === 'granted';
+  render(); connect();
+  // il timer sta in un worker: il browser non lo rallenta quando la finestra è in secondo piano
+  new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),10000)'], { type: 'text/javascript' }))).onmessage = tick;
+  addEventListener('online', tick);
+})();
+</script>
+</body>
+</html>
