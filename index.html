@@ -77,6 +77,8 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 .hero{width:100%;max-width:360px;padding:34px 26px;text-align:center}
 .hero-ic{width:76px;height:76px;margin:0 auto 18px;border-radius:24px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(142,166,255,.38),rgba(94,232,207,.26));border:1px solid rgba(255,255,255,.2)}
 .hero-ic svg.i{width:36px;height:36px}
+.hero{cursor:pointer;touch-action:manipulation;transition:transform .15s,background .2s}
+.hero:active{transform:scale(.98);background:rgba(255,255,255,.13)}
 .hero h1{font-size:21px;font-weight:700;letter-spacing:-.01em;margin-bottom:8px}
 .hero p{color:var(--muted);font-size:14.5px;line-height:1.5}
 .session{width:100%;max-width:360px;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;animation:pop .3s cubic-bezier(.2,.9,.3,1.2) both}
@@ -339,7 +341,7 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 <div id="home" class="screen">
   <main class="hero-wrap">
     <div class="brand brand-center"><img id="brandIcon" alt=""><span>Scanner</span></div>
-    <div class="hero glass">
+    <div class="hero glass" id="heroScan" role="button" tabindex="0" aria-label="Scansiona un documento">
       <div class="hero-ic"><svg class="i" viewBox="0 0 24 24"><path d="M4 8V5.5A1.5 1.5 0 015.5 4H8M16 4h2.5A1.5 1.5 0 0120 5.5V8M20 16v2.5a1.5 1.5 0 01-1.5 1.5H16M8 20H5.5A1.5 1.5 0 014 18.5V16"/><path d="M4 12h16"/></svg></div>
       <h1 id="heroTitle">Pronto a scansionare</h1>
       <p id="heroText">Inquadra il documento e scatta. Bordi, prospettiva e nome li sistemo io.</p>
@@ -649,7 +651,7 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 const $ = s => document.querySelector(s);
 const raf = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 const FILTERS = [['auto','Auto'],['color','Colore'],['magic','Documento'],['enhance','Grigio'],['bw','B/N'],['original','Originale']];
-const APP_VERSION = '37'; // si mostra come 1.37; qui resta un numero intero perché le versioni già installate lo leggono così per aggiornarsi
+const APP_VERSION = '38'; // si mostra come 1.38; qui resta un numero intero perché le versioni già installate lo leggono così per aggiornarsi
 const FULL = [[0,0],[1,0],[1,1],[0,1]];
 const ICON = {
   left:'<svg class="i" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></svg>',
@@ -1702,6 +1704,9 @@ $('#vDelete').onclick = async () => {
 function pick(input, docId, from) { dualRescue(); target = docId; returnTo = from; input.click(); }
 $('#shootBtn').onclick = () => $('#scanSheet').classList.remove('hidden');
 $('#docBtn').onclick = () => pick($('#camInput'), null, 'home');
+// il riquadro "Pronto a scansionare" apre subito la fotocamera: è sempre un documento
+$('#heroScan').onclick = () => $('#docBtn').onclick();
+$('#heroScan').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#docBtn').onclick(); } };
 $('#scanSheet').onclick = e => { if (e.target.id === 'scanSheet' || e.target.closest('button')) $('#scanSheet').classList.add('hidden'); };
 $('#importBtn').onclick = () => pick($('#fileInput'), null, 'home');
 $('#docShoot').onclick = () => pick($('#camInput'), openId, 'doc');
