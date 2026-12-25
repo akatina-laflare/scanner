@@ -97,7 +97,7 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 
 /* archivio */
 .search{margin:4px 16px 8px;display:flex;align-items:center;gap:10px;padding:0 14px;height:44px;border-radius:14px;flex:0 0 auto}
-.search input{flex:1;min-width:0;background:none;border:0;outline:none;color:var(--text);font:inherit;font-size:15px;-webkit-user-select:text;user-select:text}
+.search input{flex:1;min-width:0;background:none;border:0;outline:none;color:var(--text);font:inherit;font-size:16px;-webkit-user-select:text;user-select:text}
 .search input::placeholder{color:var(--muted)}
 .list{flex:1;overflow-y:auto;padding:4px 16px calc(var(--sb) + 30px);-webkit-overflow-scrolling:touch}
 .group{font-size:12.5px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:18px 4px 8px}
@@ -196,7 +196,7 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 /* sheet, modale, avvisi */
 .overlay{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.45);animation:fade .2s}
 .sheet-wrap{display:flex;align-items:flex-end;justify-content:center}
-.sheet{width:100%;max-width:520px;margin:0 10px calc(var(--sb) + 10px);padding:10px 16px 16px;border-radius:28px;background:rgba(28,34,54,.72);animation:up .32s cubic-bezier(.2,.9,.3,1)}
+.sheet{width:100%;max-width:520px;margin:0 10px calc(var(--sb) + 10px);padding:10px 16px 16px;border-radius:28px;max-height:calc(100% - var(--st) - 24px);overflow-y:auto;background:rgba(24,30,50,.93);animation:up .32s cubic-bezier(.2,.9,.3,1)}
 .grab{width:40px;height:5px;border-radius:9px;background:rgba(255,255,255,.3);margin:4px auto 14px}
 .sheet h3{font-size:17px;font-weight:650;margin:0 4px 12px}
 .sheet .seg{margin-bottom:6px}
@@ -323,6 +323,13 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 #grid .card{flex:none;width:100%;max-width:520px}
 #grid .card-actions svg.i{transform:rotate(90deg)}
 #grid .card-actions .del svg.i{transform:none}
+.overlay .modal{background:rgba(24,30,50,.95)}
+.modal-btns button{white-space:nowrap}
+@media (max-width:360px){
+  .ed-top{gap:4px;padding-left:8px;padding-right:8px}.ed-top .pill{padding:0 11px;font-size:14px}.ed-top .seg button{padding:7px 10px;font-size:13px}
+  .act{min-width:0;font-size:10.5px;padding:6px 2px}.v-tools .act svg.i{width:20px;height:20px}
+  .modal-btns button{font-size:14px;padding-left:6px;padding-right:6px}
+}
 </style>
 </head>
 <body>
@@ -338,6 +345,7 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stro
       <p id="heroText">Inquadra il documento e scatta. Bordi, prospettiva e nome li sistemo io.</p>
     </div>
     <button id="installBtn" class="install-chip glass hidden"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg><span>Installa come app</span></button>
+    <button id="cloudChip" class="install-chip glass hidden"><svg class="i" viewBox="0 0 24 24"><path d="M7 18.5h10.5a4 4 0 00.6-7.95A6 6 0 006.6 9.1 4.75 4.75 0 007 18.5z"/><path d="M12 15.5v-5M9.8 12.6L12 10.4l2.2 2.2"/></svg><span></span></button>
     <section id="recents" class="recents hidden">
       <div class="rec-head"><span>Recenti</span><button id="recAll">Vedi tutti</button></div>
       <div id="recList" class="rec-list"></div>
@@ -467,7 +475,7 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stro
       <button data-c="29,63,184" style="--c:#1d3fb8" aria-label="Blu"></button>
       <button data-c="12,12,12" style="--c:#0c0c0c" aria-label="Nero"></button>
     </div>
-    <div class="id-row"><button id="sgRedo" class="pill">Rifai la firma</button></div>
+    <div class="id-row"><button id="sgRedo" class="pill">Rifai la firma</button><button id="sgRemove" class="pill danger-pill hidden">Togli le firme</button></div>
     <p class="hint">Trascina la firma dove serve · per ingrandirla usa due dita o l'angolo in basso a destra</p>
   </div>
 </div>
@@ -589,9 +597,13 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stro
     <h3>Backup</h3>
     <button class="row-btn" id="backupMake">
       <span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M7 18.5h10.5a4 4 0 00.6-7.95A6 6 0 006.6 9.1 4.75 4.75 0 007 18.5z"/><path d="M12 15.5v-5M9.8 12.6L12 10.4l2.2 2.2"/></svg></span>
-      <span>Backup su iCloud o File<small>Un unico file con tutte le scansioni. Scegli “Salva su File” → iCloud Drive</small></span>
+      <span>Backup su iCloud o File<small><span id="backupSum">Un unico file con tutte le scansioni. Scegli “Salva su File” → iCloud Drive</span></small></span>
     </button>
-    <button class="tgl" id="autoCloudBtn" aria-pressed="false"><span class="sw"></span><span>Copia ogni scansione su iCloud<small>Dopo ogni Salva ti propongo subito il PDF: tocca “Salva su File” e scegli Scrivania › Scansioni (iPhone poi se la ricorda)</small></span></button>
+    <button class="tgl" id="autoCloudBtn" aria-pressed="false"><span class="sw"></span><span>Salva ogni scansione su iCloud<small>Dopo ogni scansione tocca “Salva su iCloud”, poi “Salva su File” › Scrivania › Scansioni. Quelle che salti restano in attesa qui</small></span></button>
+    <button class="row-btn hidden" id="cloudNow">
+      <span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V3.5M7.5 8L12 3.5 16.5 8"/><path d="M5 12.5V18a2.5 2.5 0 002.5 2.5h9A2.5 2.5 0 0019 18v-5.5"/></svg></span>
+      <span>Salva su iCloud quelle in attesa<small id="cloudSum"></small></span>
+    </button>
     <button class="row-btn" id="pcBtn">
       <span class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="2.2"/><path d="M12 16.5V20M8.5 20h7M12 13V8.2M9.8 10.2L12 8l2.2 2.2"/></svg></span>
       <span>Manda al PC<small id="pcSum">Ogni scansione arriva da sola in una cartella del computer</small></span>
@@ -637,7 +649,7 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 const $ = s => document.querySelector(s);
 const raf = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 const FILTERS = [['auto','Auto'],['color','Colore'],['magic','Documento'],['enhance','Grigio'],['bw','B/N'],['original','Originale']];
-const APP_VERSION = '36';
+const APP_VERSION = '37'; // si mostra come 1.37; qui resta un numero intero perché le versioni già installate lo leggono così per aggiornarsi
 const FULL = [[0,0],[1,0],[1,1],[0,1]];
 const ICON = {
   left:'<svg class="i" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></svg>',
@@ -650,6 +662,9 @@ const ICON = {
 // Area massima elaborata in un colpo (~12 MP). Se iPhone non ha memoria a sufficienza si scende in automatico.
 const AREAS = [12.6e6, 8e6, 5e6, 3e6];
 
+const folderApp = !!(window.webkit && webkit.messageHandlers && webkit.messageHandlers.cloud);
+const lsJson = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+const lsSave = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 let docs = [], pages = [], currentId = null, openId = null, docFrom = 'archive';
 let editMode = false, exportSize = 'a4', lastFilter = 'magic', target = null, returnTo = 'home';
 const naming = new Set();
@@ -688,8 +703,20 @@ const store = {
       await this.open(); return run();
     }
   },
-  all(n) { return this.req(n, 'readonly', s => s.getAll()); },
-  put(n, v) { return this.req(n, 'readwrite', s => s.put(v)); },
+  async all(n) {
+    const l = await this.req(n, 'readonly', s => s.getAll());
+    if (n === 'pages' && l) for (const p of l) for (const k of ['original', 'processed']) if (p[k] instanceof ArrayBuffer) p[k] = new Blob([p[k]], { type: 'image/jpeg' });
+    return l;
+  },
+  async put(n, v) {
+    try { return await this.req(n, 'readwrite', s => s.put(v)); }
+    catch (e) {
+      // a volte Safari rifiuta le immagini come file (es. navigazione privata): le stesse, come dati semplici, le accetta
+      if (n !== 'pages' || !v.original || (e && e.name === 'QuotaExceededError')) throw e;
+      const w = { ...v, original: await v.original.arrayBuffer(), processed: await v.processed.arrayBuffer() };
+      return this.req(n, 'readwrite', s => s.put(w));
+    }
+  },
   del(n, id) { return this.req(n, 'readwrite', s => s.delete(id)); },
   get(k) { return this.req('meta', 'readonly', s => s.get(k)); },
   set(k, v) { return this.req('meta', 'readwrite', s => s.put(v, k)); }
@@ -738,7 +765,13 @@ function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 const pad2 = n => String(n).padStart(2, '0');
 function todayStr() { const d = new Date(); return `${pad2(d.getDate())}-${pad2(d.getMonth() + 1)}-${d.getFullYear()}`; }
 function defaultName() { return `Scansione ${todayStr()}`; }
-function fileBase(name) { return (name || 'Scansione').replace(/[\\/:*?"<>|]+/g, '').trim() || 'Scansione'; }
+function fileBase(name) { return (name || '').replace(/[\u0000-\u001f\\/:*?"<>|]+/g, '').replace(/^[. ]+|[. ]+$/g, '').slice(0, 120).trim() || 'Scansione'; }
+// due documenti con lo stesso nome si sovrascriverebbero nella cartella: il secondo diventa "(2)"
+function uniqueName(name, self) {
+  const used = new Set(docs.filter(d => d !== self).map(d => fileBase(d.name).toLowerCase()));
+  let n = name, i = 2; while (used.has(fileBase(n).toLowerCase())) n = `${name} (${i++})`;
+  return n;
+}
 
 /* ---------------- prospettiva ---------------- */
 function solve(A, b) {
@@ -1228,7 +1261,8 @@ let ocrWorker = null, ocrLoading = null;
 function loadScript(src) {
   return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Script non caricato')); document.head.appendChild(s); });
 }
-const pdfReady = () => window.jspdf ? null : loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js').catch(() => {});
+const JSPDF_SRC = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+const pdfReady = () => window.jspdf ? null : loadScript(JSPDF_SRC).catch(() => {});
 function getOCR() {
   if (ocrWorker) return Promise.resolve(ocrWorker);
   if (!ocrLoading) ocrLoading = (async () => {
@@ -1253,7 +1287,7 @@ const DOC_TYPES = [
   ['Permesso di soggiorno', false, [/PERMESSO DI SOGGIORNO/, /RESIDENCE PERMIT/], [/QUESTURA|QUESTORE/, /SCADENZA/], true],
   ['Ricetta', true, [/RICETTA ELETTRONICA/, /PROMEMORIA PER L.?ASSISTITO/], [/PRESCRIZIONE/, /ESENZIONE/, /\bNRE\b/, /SERVIZIO SANITARIO NAZIONALE/], false],
   ['Busta paga', true, [/CEDOLINO/, /BUSTA PAGA/, /NETTO IN BUSTA/], [/RETRIBUZIONE/, /COMPETENZE/, /TRATTENUTE/, /INPS/], false],
-  ['Bolletta', true, [/BOLLETTA/], [/\bKWH\b/, /\bSMC\b/, /CONSUMI/, /FORNITURA/, /POD\b|PDR\b/, /ENEL|A2A|HERA|EDISON|PLENITUDE|IREN|SORGENIA|ACEA|FASTWEB|\bTIM\b|VODAFONE|WINDTRE|ILIAD/], false],
+  ['Bolletta', true, [/BOLLETTA/], [/\bKWH\b/, /\bSMC\b/, /CONSUMI/, /FORNITURA/, /POD\b|PDR\b/, /\b(ENEL|A2A|HERA|EDISON|PLENITUDE|IREN|SORGENIA|ACEA|FASTWEB|TIM|VODAFONE|WINDTRE|ILIAD)\b/], false],
   ['Multa', true, [/VERBALE DI ACCERTAMENTO/, /VERBALE DI CONTESTAZIONE/], [/CODICE DELLA STRADA/, /VIOLAZIONE/, /POLIZIA/], false],
   ['Fattura', true, [/FATTURA/], [/IMPONIBILE/, /PARTITA IVA|P\.? ?IVA/, /ALIQUOTA/], false],
   ['Scontrino', true, [/DOCUMENTO COMMERCIALE/, /SCONTRINO/], [/TOTALE COMPLESSIVO/, /CONTANTI/, /\bRESTO\b/, /PAGAMENTO ELETTRONICO/], false]
@@ -1286,11 +1320,14 @@ async function autoNameMaybe(doc, force = false) {
   const first = docPages(doc.id)[0];
   if (!first || first.id === doc.autoFrom) return;
   if (naming.has(doc.id)) return;
+  const img0 = first.processed;
   naming.add(doc.id); renderAll();
   try {
-    const txt = await ocrText(first.processed); first.text = txt || ''; safe(store.put('pages', first));
-    const name = nameFromText(txt);
-    if (doc.autoName) {
+    const txt = await ocrText(first.processed); const same = pages.includes(first) && first.processed === img0;
+    if (same) { first.text = txt || ''; safe(store.put('pages', first)); } // se nel frattempo è stata eliminata o ritoccata, non la riscrivo
+    let name = nameFromText(txt);
+    if (same && doc.autoName && getDoc(doc.id)) {
+      if (name) name = uniqueName(name, doc);
       doc.autoFrom = first.id;
       if (name) { doc.name = name; toast('Riconosciuto: ' + name); cloudSoon(doc.id); }
       else if (force) toast('Tipo di documento non riconosciuto');
@@ -1303,7 +1340,7 @@ async function autoNameMaybe(doc, force = false) {
     naming.delete(doc.id); renderAll();
     // riprova solo se nel frattempo è cambiata la prima pagina (non dopo un errore di rete)
     const f2 = docPages(doc.id)[0];
-    if (doc.autoName && f2 && f2.id !== first.id && f2.id !== doc.autoFrom) autoNameMaybe(doc);
+    if (doc.autoName && getDoc(doc.id) && f2 && (f2.id !== first.id || f2.processed !== img0) && f2.id !== doc.autoFrom) autoNameMaybe(doc);
   }
 }
 
@@ -1318,8 +1355,12 @@ function toast(msg) {
   const t = $('#toast'); t.textContent = msg; t.classList.add('show');
   clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600);
 }
-function ask(msg, ok = 'Elimina', danger = true) {
+let askQ = Promise.resolve();
+// una domanda alla volta: se ne arriva un'altra aspetta il suo turno
+function ask(...a) { const p = askQ.then(() => askNow(...a)); askQ = p.catch(() => {}); return p; }
+function askNow(msg, ok = 'Elimina', danger = true, no = 'Annulla') {
   return new Promise(res => {
+    $('#modalCancel').textContent = no;
     const m = $('#modal'); $('#modalText').textContent = msg; $('#modalOk').textContent = ok; $('#modalOk').classList.toggle('danger', danger); $('#modalOk').classList.toggle('go', !danger); m.classList.remove('hidden');
     const done = v => { m.classList.add('hidden'); $('#modalOk').onclick = $('#modalCancel').onclick = m.onclick = null; res(v); };
     $('#modalOk').onclick = () => done(true);
@@ -1332,13 +1373,23 @@ function ask(msg, ok = 'Elimina', danger = true) {
 const getDoc = id => docs.find(d => d.id === id);
 const docPages = id => pages.filter(p => p.docId === id).sort((a, b) => a.order - b.order);
 async function newDoc() {
-  const d = { id: uid(), name: defaultName(), autoName: true, autoFrom: null, createdAt: Date.now(), updatedAt: Date.now() };
+  const d = { id: uid(), name: uniqueName(defaultName()), autoName: true, autoFrom: null, createdAt: Date.now(), updatedAt: Date.now() };
   docs.push(d); await safe(store.put('docs', d)); return d;
 }
 async function resolveTarget(t) {
   if (t && getDoc(t)) return getDoc(t);
   return await newDoc();
 }
+// pagine rimaste solo in memoria perché il telefono non è riuscito a scriverle
+const unsaved = new WeakSet(); let unsavedAt = 0;
+async function putPage(p) {
+  try { if (!store.db) throw new Error('archivio non disponibile'); await store.put('pages', p); unsaved.delete(p); }
+  catch (e) {
+    console.warn(e); unsaved.add(p);
+    if (Date.now() - unsavedAt > 15000) { unsavedAt = Date.now(); ask('Attenzione: non riesco a salvare sul telefono, forse la memoria è piena. La scansione sparirà quando chiudi Scanner: condividila subito, poi libera spazio.', 'Ho capito', true, 'Chiudi'); }
+  }
+}
+const okToast = (p, msg) => { if (!p || !unsaved.has(p)) toast(msg); };
 async function savePage(src, corners, rot, filter, existing, docId) {
   const r = await processPage(src, corners, rot, filter);
   let p = existing;
@@ -1348,20 +1399,22 @@ async function savePage(src, corners, rot, filter, existing, docId) {
     p = { id: uid(), docId: doc.id, order: docPages(doc.id).reduce((m, x) => Math.max(m, x.order), 0) + 1, original };
     pages.push(p);
   }
-  const rr = p.sigs && p.sigs.length ? await bakeSigs(r, p.sigs) : r; // le firme restano anche dopo un nuovo ritaglio o filtro
+  const sigs = mapSigs(p, corners, rot, r), rr = sigs ? await bakeSigs(r, sigs) : r; // le firme seguono la pagina anche dopo rotazione, ritaglio o filtro
+  if (sigs) p.sigs = sigs;
   Object.assign(p, { corners: corners.map(c => c.slice()), rot, filter, processed: rr.processed, thumb: rr.thumb, w: r.w, h: r.h, text: undefined });
   indexSoon();
-  await safe(store.put('pages', p));
+  await putPage(p);
   const doc = getDoc(p.docId);
   if (doc) { doc.updatedAt = Date.now(); await safe(store.put('docs', doc)); }
   cloudSoon(p.docId);
   return p;
 }
 async function deletePage(p) {
+  const only = getDoc(p.docId);
+  if (only && docPages(only.id).length === 1) { await trashDoc(only); toast('Spostato nel cestino'); return; } // ultima pagina: il documento va nel cestino, non sparisce
   pages = pages.filter(x => x !== p); await safe(store.del('pages', p.id));
   const doc = getDoc(p.docId);
-  if (doc && !docPages(doc.id).length) await deleteDoc(doc, true);
-  else if (doc) { doc.updatedAt = Date.now(); safe(store.put('docs', doc)); autoNameMaybe(doc); cloudSoon(doc.id); }
+  if (doc) { doc.updatedAt = Date.now(); safe(store.put('docs', doc)); autoNameMaybe(doc); cloudSoon(doc.id); }
 }
 async function deleteDoc(doc, silent) {
   for (const p of docPages(doc.id)) { await safe(store.del('pages', p.id)); }
@@ -1393,7 +1446,15 @@ function renderHome() {
     r.onclick = () => { if (!swallowed()) openRecent(d); };
     el.appendChild(r);
   }
+  fitRecents();
 }
+// sugli schermi bassi mostro solo i recenti che ci stanno, senza finire sotto la barra
+function fitRecents() {
+  const w = document.querySelector('.hero-wrap'), rows = [...$('#recList').children]; rows.forEach(x => x.classList.remove('hidden'));
+  const dock = document.querySelector('.dock').getBoundingClientRect().top;
+  for (let k = rows.length - 1; k > 0 && dock && (w.scrollHeight > w.clientHeight + 1 || rows[k].getBoundingClientRect().bottom > dock - 6 || document.querySelector('.brand-center').getBoundingClientRect().top < 40); k--) rows[k].classList.add('hidden');
+}
+window.addEventListener('resize', () => fitRecents());
 // Una sola pagina: si apre subito grande. Più pagine: la vista del documento
 function openRecent(d) {
   const ps = docPages(d.id); if (!ps.length) return;
@@ -1412,7 +1473,8 @@ function groupLabel(ts) {
 function whenLabel(ts) {
   const d = new Date(ts), now = new Date(), start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   const time = `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
-  if (ts >= start - 864e5) return time;
+  if (ts >= start) return time;
+  if (ts >= start - 864e5) return 'ieri, ' + time;
   return d.toLocaleDateString('it-IT', { day: 'numeric', month: 'short' }) + ', ' + time;
 }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -1435,7 +1497,7 @@ function renderArchive() {
     const ps = docPages(d.id);
     const r = document.createElement('button');
     r.className = 'row glass' + (SEL.ids.has(d.id) ? ' sel' : ''); r.dataset.id = d.id;
-    r.innerHTML = `<div class="row-th"><img src="${ps[0].thumb}" alt=""></div><div class="row-info"><strong>${esc(d.name)}</strong><span class="muted">${ps.length === 1 ? '1 pagina' : ps.length + ' pagine'} · ${whenLabel(d.createdAt)}${d.id === currentId ? ' · in corso' : ''}</span>${hits.get(d.id).snip ? `<span class="snip">${hits.get(d.id).page ? 'p. ' + hits.get(d.id).page + ' · ' : ''}${hits.get(d.id).snip}</span>` : ''}</div><span class="tick">${ICON.check}</span>${ICON.chev}`;
+    r.innerHTML = `<div class="row-th"><img src="${ps[0].thumb}" alt=""></div><div class="row-info"><strong>${esc(d.name)}</strong><span class="muted">${ps.length === 1 ? '1 pagina' : ps.length + ' pagine'} · ${(groupLabel(d.createdAt) === 'Ieri' ? whenLabel(d.createdAt).slice(6) : whenLabel(d.createdAt))}${d.id === currentId ? ' · in corso' : ''}</span>${hits.get(d.id).snip ? `<span class="snip">${hits.get(d.id).page ? 'p. ' + hits.get(d.id).page + ' · ' : ''}${hits.get(d.id).snip}</span>` : ''}</div><span class="tick">${ICON.check}</span>${ICON.chev}`;
     el.appendChild(r);
   }
   if (trash.length && !q) {
@@ -1443,7 +1505,7 @@ function renderArchive() {
     t.innerHTML = `<div class="row-th"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></svg></div><div class="row-info"><strong>Cestino</strong><span class="muted">${trash.length === 1 ? '1 documento' : trash.length + ' documenti'} · recuperabili per 30 giorni</span></div>${ICON.chev}`;
     el.appendChild(t);
   }
-  if (all.length) { const v = document.createElement('p'); v.className = 'muted'; v.style.cssText = 'text-align:center;margin:22px 0 6px;font-size:12px'; v.textContent = 'Scanner · versione ' + APP_VERSION; el.appendChild(v); }
+  if (all.length) { const v = document.createElement('p'); v.className = 'muted'; v.style.cssText = 'text-align:center;margin:22px 0 6px;font-size:12px'; v.textContent = 'Scanner · versione 1.' + APP_VERSION; el.appendChild(v); }
 }
 function openArchive() { if (trashView) setTrashView(false); renderArchive(); show('archive', true); indexSoon(400); }
 function openDoc(id, from) {
@@ -1452,6 +1514,7 @@ function openDoc(id, from) {
   show('docview', true); renderDoc();
 }
 function closeDoc() {
+  commitName(); if (document.activeElement === $('#docName')) $('#docName').blur(); // il nome si salva anche toccando subito Indietro
   if (PSEL.on) { PSEL.on = false; PSEL.ids.clear(); $('#grid').classList.remove('psel'); show('pselBar', false); show('docActions', true); }
   show('docview', false); openId = null; editMode = false;
   if (docFrom === 'archive') { show('archive', true); renderArchive(); }
@@ -1496,21 +1559,31 @@ const sharp = new IntersectionObserver(list => {
   }
 }, { root: $('#grid'), rootMargin: '500px 0px' });
 function sharpThumb(el, p) { el.sharpPage = p; sharp.observe(el); }
+const askDelPage = p => docPages(p.docId).length === 1 ? ask('È l’unica pagina: spostare il documento nel cestino? Potrai recuperarlo per 30 giorni.', 'Sposta') : ask('Eliminare questa pagina? Non si potrà recuperare.');
 async function cardAction(p, a) {
   const list = docPages(p.docId), i = list.indexOf(p);
   if (a === 'del') {
-    if (!(await ask('Eliminare questa pagina?'))) return;
+    if (!(await askDelPage(p))) return;
     await deletePage(p); renderAll(); return;
   }
   const j = a === 'left' ? i - 1 : i + 1;
   if (j < 0 || j >= list.length) return;
-  const q = list[j]; [p.order, q.order] = [q.order, p.order];
-  await safe(store.put('pages', p)); await safe(store.put('pages', q)); renderDoc();
-  autoNameMaybe(getDoc(p.docId));
+  [list[i], list[j]] = [list[j], list[i]];
+  for (let k = 0; k < list.length; k++) if (list[k].order !== k + 1) { list[k].order = k + 1; await safe(store.put('pages', list[k])); }
+  const doc = getDoc(p.docId); if (doc) { doc.updatedAt = Date.now(); safe(store.put('docs', doc)); cloudSoon(doc.id); }
+  renderDoc(); autoNameMaybe(doc);
 }
 
 /* ---------------- visualizzatore a schermo intero ---------------- */
-let vIndex = 0, vUrls = [];
+let vIndex = 0, vUrls = [], vPs = [];
+// in memoria solo la pagina aperta e le due per lato: con documenti lunghi iPhone altrimenti chiude l'app
+function vFill() {
+  [...$('#vTrack').children].forEach((s, i) => {
+    const img = s.firstElementChild, near = Math.abs(i - vIndex) <= 2;
+    if (near && !vUrls[i]) { vUrls[i] = URL.createObjectURL(vPs[i].processed); img.src = vUrls[i]; }
+    else if (!near && vUrls[i]) { img.removeAttribute('src'); URL.revokeObjectURL(vUrls[i]); vUrls[i] = null; }
+  });
+}
 function openViewer(i) {
   vIndex = i; show('viewer', true); renderViewer(true);
 }
@@ -1518,14 +1591,12 @@ function renderViewer(jump) {
   const d = getDoc(openId); if (!d) { closeViewer(); return; }
   const ps = docPages(d.id); if (!ps.length) { closeViewer(); return; }
   vIndex = clamp(vIndex, 0, ps.length - 1);
-  vUrls.forEach(u => URL.revokeObjectURL(u)); vUrls = [];
+  vUrls.forEach(u => u && URL.revokeObjectURL(u)); vUrls = [];
   zReset();
   const tr = $('#vTrack'); tr.innerHTML = '';
-  ps.forEach(p => {
-    const u = URL.createObjectURL(p.processed); vUrls.push(u);
-    const s = document.createElement('div'); s.className = 'v-slide';
-    s.innerHTML = `<img src="${u}" alt="">`; tr.appendChild(s);
-  });
+  vPs = ps;
+  ps.forEach(() => { const s = document.createElement('div'); s.className = 'v-slide'; s.innerHTML = '<img alt="">'; tr.appendChild(s); });
+  vFill();
   $('#vName').textContent = d.name;
   updateViewerCount();
   if (jump) requestAnimationFrame(() => { tr.scrollLeft = vIndex * tr.clientWidth; });
@@ -1536,7 +1607,7 @@ function updateViewerCount() {
 }
 $('#vTrack').addEventListener('scroll', () => {
   const tr = $('#vTrack'); const i = Math.round(tr.scrollLeft / Math.max(tr.clientWidth, 1));
-  if (i !== vIndex) { vIndex = i; zReset(); updateViewerCount(); }
+  if (i !== vIndex && i < vPs.length) { vIndex = i; zReset(); updateViewerCount(); vFill(); }
 }, { passive: true });
 
 /* zoom: pizzica con due dita, trascina con un dito, doppio tocco per ingrandire o tornare normale */
@@ -1599,7 +1670,7 @@ function zClamp() { const mx = Z.bw * (Z.s - 1), my = Z.bh * (Z.s - 1); Z.x = cl
   tr.addEventListener('pointerup', end); tr.addEventListener('pointercancel', end);
 })();
 function closeViewer() {
-  zReset(); show('viewer', false); vUrls.forEach(u => URL.revokeObjectURL(u)); vUrls = []; $('#vTrack').innerHTML = '';
+  zReset(); show('viewer', false); vUrls.forEach(u => u && URL.revokeObjectURL(u)); vUrls = []; $('#vTrack').innerHTML = '';
   if ($('#docview').classList.contains('hidden')) { openId = null; renderAll(); } else renderDoc();
 }
 const vPage = () => docPages(openId)[vIndex];
@@ -1621,14 +1692,14 @@ $('#vShare').onclick = () => {
 };
 $('#vDelete').onclick = async () => {
   const p = vPage(); if (!p) return;
-  if (!(await ask('Eliminare questa pagina?'))) return;
+  if (!(await askDelPage(p))) return;
   const docId = p.docId; await deletePage(p);
-  if (!getDoc(docId)) { show('viewer', false); closeDoc(); renderAll(); return; }
+  if (!getDoc(docId)) { closeViewer(); closeDoc(); renderAll(); return; }
   renderViewer(true); renderAll();
 };
 
 /* ---------------- acquisizione ---------------- */
-function pick(input, docId, from) { DUAL = null; target = docId; returnTo = from; input.click(); }
+function pick(input, docId, from) { dualRescue(); target = docId; returnTo = from; input.click(); }
 $('#shootBtn').onclick = () => $('#scanSheet').classList.remove('hidden');
 $('#docBtn').onclick = () => pick($('#camInput'), null, 'home');
 $('#scanSheet').onclick = e => { if (e.target.id === 'scanSheet' || e.target.closest('button')) $('#scanSheet').classList.add('hidden'); };
@@ -1655,7 +1726,7 @@ const isPdf = f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name || '');
 // Ogni PDF diventa un documento (o aggiunge pagine a quello aperto)
 async function importPdf(file, idx, total, intoDocId) {
   const lib = await getPdfjs();
-  const pdf = await lib.getDocument({ data: await file.arrayBuffer() }).promise;
+  const pdf = await lib.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false }).promise;
   let d = intoDocId && getDoc(intoDocId), created = false;
   if (!d) {
     d = await newDoc(); created = true;
@@ -1691,13 +1762,14 @@ async function openFiles(files) {
   if (docId && docId.then) docId = await docId; // pagina precedente ancora in salvataggio
   const pdfs = files.filter(isPdf);
   if (pdfs.length) {
-    let nd = 0, np = 0;
+    let nd = 0, np = 0; const bad = [];
     for (let k = 0; k < pdfs.length; k++) {
       try { const n = await importPdf(pdfs[k], k + 1, pdfs.length, from === 'doc' ? docId : null); if (n) { nd++; np += n; } }
-      catch (e) { console.warn(e); toast('PDF non leggibile: ' + (pdfs[k].name || '')); }
+      catch (e) { console.warn(e); bad.push(e && e.name === 'PasswordException' ? `“${pdfs[k].name}” è protetto da password` : 'PDF non leggibile: ' + (pdfs[k].name || '')); }
     }
     busy(false); renderAll();
     if (np) toast(from === 'doc' ? (np === 1 ? '1 pagina aggiunta' : `${np} pagine aggiunte`) : `${nd === 1 ? '1 documento importato' : nd + ' documenti importati'} (${np === 1 ? '1 pagina' : np + ' pagine'})`);
+    if (bad.length) toast(bad.length === 1 ? bad[0] : bad.length + ' PDF non leggibili');
     if (np && from === 'home') openArchive();
     files = files.filter(f => !isPdf(f));
     if (!files.length) return;
@@ -1708,7 +1780,7 @@ async function openFiles(files) {
     catch (err) { busy(false); toast(err.message); }
     return;
   }
-  let ok = 0, doc = null, into = docId;
+  let ok = 0, doc = null, into = docId, lastP = null;
   for (let i = 0; i < files.length; i++) {
     busy(`Elaborazione ${i + 1} di ${files.length}…`); await raf();
     let src = null, prev = null;
@@ -1717,37 +1789,44 @@ async function openFiles(files) {
       prev = scaleCanvas(src, 1400);
       const corners = detectCorners(prev) || FULL;
       const p = await savePage(src, corners, 0, 'auto', null, into);
-      doc = getDoc(p.docId); into = p.docId; ok++;
+      doc = getDoc(p.docId); into = p.docId; ok++; lastP = p;
     } catch (err) { console.warn(err); }
     finally { if (prev !== src) free(prev); free(src); }
   }
   busy(false); renderAll();
-  toast(from === 'doc' ? `${ok} pagine aggiunte` : `Salvato in Archivio · ${ok} pagine`);
+  const lost = files.length - ok, pg = ok === 1 ? '1 pagina' : ok + ' pagine', ko = lost ? ` · ${lost === 1 ? '1 foto non leggibile' : lost + ' foto non leggibili'}` : '';
+  if (!ok) toast('Non riesco a leggere queste foto');
+  else okToast(lastP, (from === 'doc' ? (ok === 1 ? '1 pagina aggiunta' : pg + ' aggiunte') : 'Salvato in Archivio · ' + pg) + ko);
   if (doc) { autoNameMaybe(doc); cloudCopy(doc.id); }
 }
+$('#camInput').addEventListener('cancel', () => { if (DUAL && DUAL.step === 'back' && !ED.src) dualMissing(); });
 $('#camInput').onchange = e => { const f = [...e.target.files]; e.target.value = ''; openFiles(f); };
 $('#fileInput').onchange = e => { const f = [...e.target.files]; e.target.value = ''; openFiles(f); };
 
 /* ---------------- schermata documento ---------------- */
 $('#docBack').onclick = closeDoc;
 $('#editBtn').onclick = () => { if (PSEL.on) { pselExit(); return; } editMode = !editMode; renderDoc(); };
-$('#docName').addEventListener('change', e => {
+let nameDirty = false;
+$('#docName').addEventListener('input', () => { nameDirty = true; });
+$('#docName').addEventListener('change', () => commitName());
+function commitName() {
+  if (!nameDirty) return; nameDirty = false;
   const d = getDoc(openId); if (!d) return;
-  const v = e.target.value.trim();
-  pcSoon();
+  const inp = $('#docName'), v = inp.value.trim();
   if (v) { d.name = v; d.autoName = false; }
-  else { d.name = defaultName(); d.autoName = true; d.autoFrom = null; }
+  else { d.name = uniqueName(defaultName(), d); d.autoName = true; d.autoFrom = null; }
   d.updatedAt = Date.now();
-  e.target.value = d.name; safe(store.put('docs', d)); renderAll();
+  inp.value = d.name; safe(store.put('docs', d)); renderAll();
+  cloudSoon(d.id);
   if (d.autoName) autoNameMaybe(d);
-});
+}
 $('#docName').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
 $('#docDelete').onclick = async () => {
   const d = getDoc(openId); if (!d) return;
   if (!(await ask(`Spostare “${d.name}” nel cestino? Potrai recuperarlo per 30 giorni.`, 'Sposta'))) return;
   await trashDoc(d); closeDoc(); toast('Spostato nel cestino');
 };
-$('#docExport').onclick = () => { const d = getDoc(openId); if (d && docPages(d.id).length) openExport({ base: fileBase(d.name), all: () => docPages(d.id) }); };
+$('#docExport').onclick = () => { commitName(); const d = getDoc(openId); if (d && docPages(d.id).length) openExport({ base: fileBase(d.name), all: () => docPages(d.id) }); };
 
 /* ---------------- editor ---------------- */
 const ED = { src: null, prev: null, prevPx: null, corners: null, rot: 0, filter: 'magic', tab: 'crop', page: null, docId: null, from: 'home', disp: { w: 0, h: 0, s: 1 } };
@@ -1838,6 +1917,9 @@ function updateLoupe(i) {
   L.classList.remove('hidden');
 }
 let drag = null;
+// il riquadro deve restare un quadrilatero vero: angoli incrociati o schiacciati darebbero una pagina deformata
+const goodQuad = q => q.every((a, i) => { const b = q[(i + 1) % 4], c = q[(i + 2) % 4]; return (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]) > 4e-4; });
+const setQuad = q => { if (goodQuad(q) || !goodQuad(ED.corners)) ED.corners = q; };
 const stage = $('#stage');
 stage.addEventListener('pointerdown', e => {
   if (ED.tab !== 'crop' || !ED.prev) return;
@@ -1863,11 +1945,11 @@ stage.addEventListener('pointermove', e => {
     const a = drag.i - 4, b = (a + 1) % 4, A = drag.start[a], B = drag.start[b];
     let dx = (e.clientX - drag.r.left - drag.sx) / ED.disp.w, dy = (e.clientY - drag.r.top - drag.sy) / ED.disp.h;
     dx = clamp(dx, -Math.min(A[0], B[0]), 1 - Math.max(A[0], B[0])); dy = clamp(dy, -Math.min(A[1], B[1]), 1 - Math.max(A[1], B[1]));
-    ED.corners[a] = [A[0] + dx, A[1] + dy]; ED.corners[b] = [B[0] + dx, B[1] + dy];
+    const q = ED.corners.slice(); q[a] = [A[0] + dx, A[1] + dy]; q[b] = [B[0] + dx, B[1] + dy]; setQuad(q);
     drawOverlay(drag.i); updateLoupe(drag.i); return;
   }
   const x = e.clientX - drag.r.left + drag.ox, y = e.clientY - drag.r.top + drag.oy;
-  ED.corners[drag.i] = [clamp(x / ED.disp.w, 0, 1), clamp(y / ED.disp.h, 0, 1)];
+  const nq = ED.corners.slice(); nq[drag.i] = [clamp(x / ED.disp.w, 0, 1), clamp(y / ED.disp.h, 0, 1)]; setQuad(nq);
   drawOverlay(drag.i); updateLoupe(drag.i);
 });
 const endDrag = e => {
@@ -1913,7 +1995,7 @@ function buildChips() {
 }
 $('#rotL').onclick = () => { ED.rot = (ED.rot + 3) % 4; buildChips(); renderPreview(); };
 $('#rotR').onclick = () => { ED.rot = (ED.rot + 1) % 4; buildChips(); renderPreview(); };
-$('#edCancel').onclick = () => { if (DUAL) { if (DUAL.front === undefined && DUAL.job) DUAL.job.catch(() => {}); DUAL = null; } closeEditor(); };
+$('#edCancel').onclick = () => { closeEditor(); if (DUAL && DUAL.step === 'back') dualMissing(); else DUAL = null; };
 // salva la pagina aperta nell'editor (nuova o ritoccata)
 async function edCommit(quiet) {
   const wasNew = !ED.page, from = ED.from;
@@ -1926,9 +2008,9 @@ async function edCommit(quiet) {
   if (from === 'viewer') renderViewer(true);
   renderAll();
   const n = docPages(p.docId).length;
-  if (!quiet) toast(wasNew ? (n > 1 ? `Salvato in Archivio · ${n} pagine` : from === 'doc' ? 'Pagina aggiunta' : 'Salvato in Archivio') : 'Pagina aggiornata');
+  if (!quiet) okToast(p, wasNew ? (n > 1 ? `Salvato in Archivio · ${n} pagine` : from === 'doc' ? 'Pagina aggiunta' : 'Salvato in Archivio') : 'Pagina aggiornata');
   autoNameMaybe(doc);
-  if (!quiet && wasNew) cloudCopy(p.docId);
+  if (wasNew) quiet ? cloudNeed(p.docId) : cloudCopy(p.docId);
   return p;
 }
 $('#edSave').onclick = async () => {
@@ -1957,7 +2039,8 @@ $('#edShare').onclick = async () => {
   if (!ED.src) return;
   busy('Preparo la pagina…'); await raf();
   try {
-    const r = await processPage(ED.src, ED.corners, ED.rot, ED.filter);
+    let r = await processPage(ED.src, ED.corners, ED.rot, ED.filter);
+    const sg = ED.page && mapSigs(ED.page, ED.corners, ED.rot, r); if (sg) r = await bakeSigs(r, sg);
     const base = ED.page && getDoc(ED.page.docId) ? fileBase(getDoc(ED.page.docId).name) : `Scansione ${todayStr()}`;
     busy(false); openExport({ base, all: () => [r] });
   } catch (e) { toast('Errore: ' + e.message); }
@@ -1967,9 +2050,11 @@ $('#edShare').onclick = async () => {
 /* ---------------- esporta ---------------- */
 $('#sheet').onclick = e => { if (e.target.id === 'sheet') $('#sheet').classList.add('hidden'); };
 document.querySelectorAll('#sizeSeg button').forEach(b => b.onclick = () => {
-  exportSize = b.dataset.size;
+  exportSize = b.dataset.size; try { localStorage.setItem('scanner-pdf-size', exportSize); } catch (e) {}
   document.querySelectorAll('#sizeSeg button').forEach(x => x.classList.toggle('on', x === b));
 });
+try { if (localStorage.getItem('scanner-pdf-size') === 'fit') exportSize = 'fit'; } catch (e) {}
+document.querySelectorAll('#sizeSeg button').forEach(x => x.classList.toggle('on', x.dataset.size === exportSize));
 async function buildPDF(docId, list, layers, best) {
   await pdfReady(); if (!window.jspdf) throw new Error('Libreria PDF non caricata (serve internet la prima volta)');
   const { jsPDF } = window.jspdf; let doc = null;
@@ -2007,9 +2092,10 @@ function download(blob, name) {
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 5000);
 }
 async function shareFiles(files) {
-  if (!(navigator.canShare && navigator.canShare({ files }))) return false;
-  try { await navigator.share({ files }); return true; }
-  catch (e) { return e.name === 'AbortError'; }
+  // ok: inviato · stop: menu chiuso senza scegliere · tap: il telefono vuole un nuovo tocco · no: condivisione non disponibile
+  if (!(navigator.canShare && navigator.canShare({ files }))) return 'no';
+  try { await navigator.share({ files }); return 'ok'; }
+  catch (e) { return e.name === 'AbortError' ? 'stop' : e.name === 'NotAllowedError' ? 'tap' : 'no'; }
 }
 // Foglio "Condividi": un solo menu per documento, pagina aperta e anteprima non salvata
 let EX = null, pdfText = false;
@@ -2037,8 +2123,11 @@ const closeSheet = () => $('#sheet').classList.add('hidden');
 // consegna: foglio di condivisione del telefono, altrimenti scarica.
 // Dopo un'elaborazione lunga il telefono richiede un nuovo tocco, quindi chiedo conferma.
 async function deliver(files, what, slow) {
-  if (slow && navigator.canShare && navigator.canShare({ files }) && !(await ask(`${what} pronto. Vuoi inviarlo?`, 'Condividi', false))) return;
-  if (!(await shareFiles(files))) { files.forEach((f, i) => setTimeout(() => download(f, f.name), i * 350)); toast(files.length > 1 ? 'File scaricati' : 'File scaricato'); }
+  if (slow && navigator.canShare && navigator.canShare({ files }) && !(await ask(`${what} pronto. Vuoi inviarlo?`, 'Condividi', false))) return 'stop';
+  let r = await shareFiles(files);
+  if (r === 'tap') { if (!(await ask(`${what} pronto. Vuoi inviarlo?`, 'Condividi', false))) return 'stop'; r = await shareFiles(files); }
+  if (r === 'no' || r === 'tap') { files.forEach((f, i) => setTimeout(() => download(f, f.name), i * 350)); toast(files.length > 1 ? 'File scaricati' : 'File scaricato'); return 'ok'; }
+  return r;
 }
 async function exRun(label, fn) {
   if (!EX) return;
@@ -2096,7 +2185,7 @@ const xmlEsc = t => t.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').r
 $('#exTxt').onclick = () => exRun('Testo', async (list, base) => {
   const texts = await exOcr(list); busy(false);
   const body = texts.map((t, i) => (texts.length > 1 ? `— Pagina ${i + 1} —\n` : '') + t.replace(/\n{3,}/g, '\n\n')).join('\n\n');
-  if (!body.replace(/[—\sPagina0-9]/g, '')) { toast('Nessun testo trovato'); return; }
+  if (!texts.some(t => t.trim())) { toast('Nessun testo trovato'); return; }
   await deliver([new File(['﻿' + body], base + '.txt', { type: 'text/plain' })], 'Testo', true);
 });
 // legge l'impaginazione di tutte le pagine, con avanzamento
@@ -2120,7 +2209,13 @@ $('#exXlsx').onclick = () => exRun('Excel', async (list, base) => {
   const Z = await getZip(), z = new Z();
   const col = n => { let s = ''; n++; while (n) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = (n - m - 1) / 26; } return s; };
   // ogni riga del documento è una riga di Excel; nelle tabelle ogni colonna va nella sua colonna
-  const cell = (v, r, c) => /^-?\d{1,3}(?:\.\d{3})*(?:,\d+)?$|^-?\d+(?:[.,]\d+)?$/.test(v) ? `<c r="${col(c)}${r}"><v>${v.includes(',') ? v.replace(/\./g, '').replace(',', '.') : v}</v></c>` : `<c r="${col(c)}${r}" t="inlineStr"><is><t xml:space="preserve">${xmlEsc(v)}</t></is></c>`;
+  // numeri all'italiana (1.250 = milleduecentocinquanta); codici con zeri davanti o molto lunghi restano testo
+  const num = v => {
+    if (/^-?0\d/.test(v) || v.replace(/\D/g, '').length > 15) return null;
+    if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(v)) return v.replace(/\./g, '').replace(',', '.');
+    return /^-?\d+([.,]\d+)?$/.test(v) ? v.replace(',', '.') : null;
+  };
+  const cell = (v, r, c) => num(v) !== null ? `<c r="${col(c)}${r}"><v>${num(v)}</v></c>` : `<c r="${col(c)}${r}" t="inlineStr"><is><t xml:space="preserve">${xmlEsc(v)}</t></is></c>`;
   const sheets = pages.map(({ L }) => {
     const rows = [];
     for (const bl of L.blocks) {
@@ -2761,7 +2856,7 @@ $('#idInput').onchange = async e => {
     idAuto(); $('#idWait').classList.add('hidden'); idPreview();
     if (!ok) toast('Non trovo il viso: sistemalo tu trascinando la foto');
   } catch (err) {
-    console.warn(err); $('#idWait').textContent = 'Serve internet la prima volta per preparare le fototessere';
+    console.warn(err); $('#idWait').textContent = /Immagine|Memoria/.test(err && err.message) ? err.message : 'Non riesco a preparare la fototessera: serve internet la prima volta. Controlla la connessione e tocca “Altra foto”';
   }
 };
 document.querySelectorAll('#idSize button').forEach(b => b.onclick = () => idSetSize(b.dataset.s));
@@ -2794,9 +2889,9 @@ $('#idSave').onclick = async () => {
   let c = null;
   try {
     c = idRender(600);
-    const d = await newDoc(); d.name = `Fototessera ${todayStr()}`; d.autoName = false; await safe(store.put('docs', d));
-    await savePage(c, FULL, 0, 'original', null, d.id);
-    toast('Fototessera salvata in Archivio'); idClose(); cloudCopy(d.id, true);
+    const d = await newDoc(); d.name = uniqueName(`Fototessera ${todayStr()}`, d); d.autoName = false; await safe(store.put('docs', d));
+    const sp = await savePage(c, FULL, 0, 'original', null, d.id);
+    okToast(sp, 'Fototessera salvata in Archivio'); idClose(); cloudCopy(d.id, true);
   } catch (e) { toast('Errore: ' + e.message); }
   finally { free(c); busy(false); }
 };
@@ -2846,7 +2941,7 @@ async function trashDoc(d) {
   await safe(store.put('docs', d));
 }
 async function restoreDoc(d) {
-  trash = trash.filter(x => x !== d); delete d.deletedAt; docs.push(d); await safe(store.put('docs', d));
+  trash = trash.filter(x => x !== d); delete d.deletedAt; docs.push(d); await safe(store.put('docs', d)); cloudSoon(d.id);
 }
 async function purgeDoc(d) {
   for (const p of docPages(d.id)) await safe(store.del('pages', p.id));
@@ -2903,8 +2998,11 @@ async function indexText() {
     for (;;) {
       const p = pages.find(x => x.text === undefined && getDoc(x.docId)); if (!p) break;
       updIdxNote();
-      try { const t = await ocrText(p.processed); if (p.text === undefined) { p.text = t || ''; await safe(store.put('pages', p)); } }
-      catch (e) { console.warn(e); break; } // senza internet la prima volta: riprovo più tardi
+      while (document.hidden || vis('editor') || vis('idphoto')) await new Promise(r => setTimeout(r, 1500)); // mentre scansioni la memoria serve a te
+      if (p.text !== undefined || !pages.includes(p)) continue;
+      const img0 = p.processed;
+      try { const t = await ocrText(img0); if (p.text === undefined && p.processed === img0 && pages.includes(p)) { p.text = t || ''; await safe(store.put('pages', p)); } }
+      catch (e) { console.warn(e); if (!ocrWorker) break; p.text = ''; } // senza internet la prima volta: riprovo più tardi; se è la pagina a non leggersi, passo alla prossima
       await new Promise(r => setTimeout(r, 250));
     }
   } finally {
@@ -2953,7 +3051,23 @@ async function pdfData(p, best) {
 
 /* ---------------- fronte e retro su un'unica pagina ---------------- */
 let DUAL = null;
-$('#dualBtn').onclick = () => { DUAL = { step: 'front' }; target = null; returnTo = 'home'; $('#camInput').click(); };
+// il fronte già fatto non va mai perso: se il retro non arriva si salva da solo
+async function dualSaveFront(D) {
+  let c = null;
+  try {
+    await D.job; c = await blobToCanvas(D.front.processed);
+    const p = await savePage(c, FULL, 0, 'original', null, null);
+    renderAll(); okToast(p, 'Salvato solo il fronte'); autoNameMaybe(getDoc(p.docId)); cloudCopy(p.docId);
+  } catch (e) { toast('Errore: ' + e.message); } finally { free(c); }
+}
+function dualRescue() { const D = DUAL; DUAL = null; if (D && D.step === 'back') dualSaveFront(D); }
+async function dualMissing() {
+  const D = DUAL; if (!D) return;
+  const again = await ask('Manca il retro. Vuoi fotografarlo?', 'Fotografa il retro', false, 'Salva solo il fronte');
+  if (DUAL !== D) return;
+  if (again) { target = null; returnTo = 'home'; $('#camInput').click(); } else dualRescue();
+}
+$('#dualBtn').onclick = () => { dualRescue(); DUAL = { step: 'front' }; target = null; returnTo = 'home'; $('#camInput').click(); };
 function dualBadge() { const b = $('#edBadge'); b.classList.toggle('hidden', !DUAL || !!ED.page); if (DUAL) b.textContent = DUAL.step === 'front' ? '1 · Fronte' : '2 · Retro'; }
 // i due lati a grandezza reale su un foglio A4, uno sotto l'altro, come una fotocopia
 async function composeDual(f, b) {
@@ -2986,9 +3100,9 @@ async function dualSave() {
   try {
     const back = await processPage(src, corners, rot, filter); await DUAL.job;
     page = await composeDual(DUAL.front, back);
-    const d = await newDoc(); d.name = `Fronte e retro ${todayStr()}`; await safe(store.put('docs', d));
-    await savePage(page, FULL, 0, 'original', null, d.id);
-    closeEditor(); DUAL = null; renderAll(); toast('Salvato in Archivio · fronte e retro su una pagina'); cloudCopy(d.id);
+    const d = await newDoc(); d.name = uniqueName(`Fronte e retro ${todayStr()}`, d); await safe(store.put('docs', d));
+    const sp = await savePage(page, FULL, 0, 'original', null, d.id);
+    closeEditor(); DUAL = null; renderAll(); okToast(sp, 'Salvato in Archivio · fronte e retro su una pagina'); cloudCopy(d.id);
     autoNameMaybe(d);
   } catch (e) { toast('Errore: ' + e.message); }
   finally { free(page); busy(false); }
@@ -2998,18 +3112,31 @@ async function dualSave() {
 let mySig = null; // immagine PNG trasparente con la firma in nero
 async function getSig() { if (mySig === null) mySig = (await safe(store.get('signature'))) || ''; return mySig; }
 // firma colorata pronta da disegnare
-async function tintSig(rgb) {
-  const im = await loadImg(await getSig()), c = mk(im.width, im.height), x = ctx2d(c);
+async function tintSig(rgb, img) {
+  const im = await loadImg(img || await getSig()), c = mk(im.width, im.height), x = ctx2d(c);
   x.drawImage(im, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = `rgb(${rgb})`; x.fillRect(0, 0, c.width, c.height);
   return c;
 }
+// sposta le firme insieme alla pagina quando cambiano rotazione o ritaglio: old = pagina com'era, r = pagina nuova
+function mapSigs(old, corners, rot, r) {
+  if (!old || !old.sigs || !old.sigs.length) return null;
+  const U = FULL, H1 = homography(U, old.corners), H2 = homography(corners, U);
+  const ap = (h, [x, y]) => { const d = h[6] * x + h[7] * y + 1; return [(h[0] * x + h[1] * y + h[2]) / d, (h[3] * x + h[4] * y + h[5]) / d]; };
+  const un = ([x, y], k) => k === 1 ? [y, 1 - x] : k === 2 ? [1 - x, 1 - y] : k === 3 ? [1 - y, x] : [x, y];
+  const re = ([a, b], k) => k === 1 ? [1 - b, a] : k === 2 ? [1 - a, 1 - b] : k === 3 ? [b, 1 - a] : [a, b];
+  const go = p => re(ap(H2, ap(H1, un(p, old.rot))), rot);
+  return old.sigs.map(g => {
+    const a = (g.r || 0) * Math.PI / 2, half = g.w * old.w / 2, c = go([g.x, g.y]), t = go([g.x + Math.cos(a) * half / old.w, g.y + Math.sin(a) * half / old.h]);
+    return { ...g, x: c[0], y: c[1], w: 2 * Math.hypot((t[0] - c[0]) * r.w, (t[1] - c[1]) * r.h) / r.w, r: ((g.r || 0) + rot - old.rot + 4) % 4 };
+  });
+}
 // applica le firme a una pagina elaborata (anche dopo un nuovo ritaglio o filtro)
 async function bakeSigs(r, sigs) {
-  if (!sigs || !sigs.length || !(await getSig())) return r;
+  if (!sigs || !sigs.length || !(sigs.every(g => g.img) || await getSig())) return r;
   const c = await blobToCanvas(r.processed), x = ctx2d(c);
   for (const g of sigs) {
-    const t = await tintSig(g.c), w = g.w * c.width, h = w * t.height / t.width;
-    x.globalAlpha = .96; x.drawImage(t, g.x * c.width - w / 2, g.y * c.height - h / 2, w, h); x.globalAlpha = 1; free(t);
+    const t = await tintSig(g.c, g.img), w = g.w * c.width, h = w * t.height / t.width;
+    x.save(); x.globalAlpha = .96; x.translate(g.x * c.width, g.y * c.height); x.rotate((g.r || 0) * Math.PI / 2); x.drawImage(t, -w / 2, -h / 2, w, h); x.restore(); free(t);
   }
   const processed = await toBlob(c, 'image/jpeg', .95), th = scaleCanvas(c, 420), thumb = th.toDataURL('image/jpeg', .78);
   if (th !== c) free(th); free(c);
@@ -3071,6 +3198,7 @@ async function openSigner(p) {
   SG.p = p; SG.w = .32; SG.x = .68; SG.y = .86;
   if (SG.url) URL.revokeObjectURL(SG.url); SG.url = URL.createObjectURL(p.processed);
   const img = $('#sgPage'); img.onload = sgLayout; img.src = SG.url;
+  $('#sgRemove').classList.toggle('hidden', !(p.sigs && p.sigs.length));
   show('signer', true); await sgShowSig();
 }
 $('#vSign').onclick = async () => {
@@ -3082,6 +3210,12 @@ $('#sgRedo').onclick = () => { window.afterSig = () => sgShowSig(); openPad(); }
 document.querySelectorAll('#sgColor button').forEach(b => b.onclick = () => { SG.c = b.dataset.c; document.querySelectorAll('#sgColor button').forEach(x => x.classList.toggle('on', x === b)); sgShowSig(); });
 const closeSigner = () => { show('signer', false); if (SG.url) URL.revokeObjectURL(SG.url); SG.url = null; SG.p = null; };
 $('#sgCancel').onclick = closeSigner;
+$('#sgRemove').onclick = async () => {
+  const p = SG.p; if (!p || !(await ask('Togliere le firme da questa pagina?', 'Togli'))) return;
+  busy('Tolgo la firma…'); await raf(); let src = null;
+  try { src = await blobToCanvas(p.original); p.sigs = []; await savePage(src, p.corners, p.rot, p.filter, p); closeSigner(); renderViewer(true); renderAll(); okToast(p, 'Firma tolta'); }
+  catch (e) { toast('Errore: ' + e.message); } finally { free(src); busy(false); }
+};
 window.addEventListener('resize', () => { if (!$('#signer').classList.contains('hidden')) sgLayout(); });
 {
   const fr = $('#sgFrame'), pts = new Map(); let st = null;
@@ -3102,11 +3236,11 @@ $('#sgApply').onclick = async () => {
   const p = SG.p; if (!p) return;
   busy('Applico la firma…'); await raf();
   try {
-    const g = { x: SG.x, y: SG.y, w: SG.w, c: SG.c };
+    const g = { x: SG.x, y: SG.y, w: SG.w, c: SG.c, r: 0, img: await getSig() }; // la firma usata resta quella, anche se poi ne fai un'altra
     const r = await bakeSigs({ processed: p.processed, thumb: p.thumb, w: p.w, h: p.h }, [g]);
     p.sigs = (p.sigs || []).concat([g]); p.processed = r.processed; p.thumb = r.thumb;
-    await safe(store.put('pages', p)); const d = getDoc(p.docId); if (d) { d.updatedAt = Date.now(); safe(store.put('docs', d)); }
-    closeSigner(); renderViewer(true); renderAll(); toast('Firma applicata');
+    await putPage(p); const d = getDoc(p.docId); if (d) { d.updatedAt = Date.now(); safe(store.put('docs', d)); cloudSoon(d.id); }
+    closeSigner(); renderViewer(true); renderAll(); okToast(p, 'Firma applicata');
   } catch (e) { toast('Errore: ' + e.message); } finally { busy(false); }
 };
 
@@ -3169,9 +3303,10 @@ $('#pselDelete').onclick = async () => {
 $('#pselSplit').onclick = async () => {
   const ps = pselPages(); if (!ps.length) return;
   const src = getDoc(openId), d = await newDoc();
-  d.name = `${src.name} (parte)`.slice(0, 80); d.autoName = false; await safe(store.put('docs', d));
+  d.name = uniqueName(`${src.name.slice(0, 80)} (parte)`, d); d.autoName = false; await safe(store.put('docs', d));
   ps.forEach((p, i) => { p.docId = d.id; p.order = i + 1; safe(store.put('pages', p)); });
   src.updatedAt = Date.now(); safe(store.put('docs', src));
+  cloudSoon(src.id); cloudSoon(d.id);
   pselExit(); renderAll(); toast(`Nuovo documento con ${ps.length === 1 ? '1 pagina' : ps.length + ' pagine'} · è in Archivio`);
 };
 // pressione lunga sui Recenti: apre l'archivio già in selezione
@@ -3180,8 +3315,10 @@ bindLongPress($('#recList'), '.row', r => { openArchive(); requestAnimationFrame
 /* ---------------- selezione multipla nell'archivio ---------------- */
 // tieni premuto un documento per iniziare a selezionare, poi tocca gli altri
 const SEL = { on: false, ids: new Set(), order: [] };
+// solo i documenti che si vedono: con una ricerca attiva "Tutti" non deve prendere anche quelli nascosti
+const selRows = () => [...document.querySelectorAll('#archList .row[data-id]')].map(r => r.dataset.id);
 function selUpdate() {
-  const n = SEL.ids.size, live = docs.filter(d => docPages(d.id).length);
+  const n = SEL.ids.size, live = selRows();
   $('#selCount').textContent = n ? (n === 1 ? '1 selezionato' : n + ' selezionati') : 'Seleziona';
   $('#selAll').textContent = n && n === live.length ? 'Nessuno' : 'Tutti';
   $('#selShare').disabled = !n; $('#selDelete').disabled = !n; $('#selMerge').disabled = n < 2;
@@ -3229,7 +3366,7 @@ function selToggle(row) {
 }
 $('#selCancel').onclick = selExit;
 $('#selAll').onclick = () => {
-  const live = docs.filter(d => docPages(d.id).length).map(d => d.id);
+  const live = selRows();
   if (SEL.ids.size === live.length) { SEL.ids.clear(); SEL.order = []; } else { SEL.ids = new Set(live); SEL.order = live.slice(); }
   document.querySelectorAll('#archList .row').forEach(r => r.classList.toggle('sel', SEL.ids.has(r.dataset.id))); selUpdate();
 };
@@ -3251,6 +3388,7 @@ $('#selMerge').onclick = async () => {
     if (currentId === id) { currentId = null; safe(store.set('current', null)); }
   }
   target.updatedAt = Date.now(); await safe(store.put('docs', target));
+  cloudSoon(target.id);
   const n = docPages(target.id).length;
   selExit(); renderAll(); toast(`Uniti in un documento · ${n} pagine`);
 };
@@ -3274,7 +3412,17 @@ $('#selShare').onclick = async () => {
 let installEvt = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; show('installBtn', true); });
 window.addEventListener('appinstalled', () => { installEvt = null; show('installBtn', false); toast('App installata'); });
-$('#installBtn').onclick = async () => { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch (e) {} installEvt = null; show('installBtn', false); };
+// su iPhone non esiste un pulsante automatico: spiego come fare, perché Safari può svuotare i siti non usati da giorni
+const iosWeb = (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches && !(window.webkit && webkit.messageHandlers && webkit.messageHandlers.cloud);
+let homeNo = false; try { homeNo = !!localStorage.getItem('scanner-no-home'); } catch (e) {}
+if (iosWeb) { if (!homeNo) { $('#installBtn span').textContent = 'Aggiungi alla schermata Home'; show('installBtn', true); } }
+$('#installBtn').onclick = async () => {
+  if (iosWeb) {
+    const ok = await ask('In Safari tocca Condividi, poi “Aggiungi alla schermata Home”. Da lì Scanner si apre come un’app, e iPhone non cancella le scansioni se non la usi per qualche giorno.' + (docs.length ? ' Quelle già fatte qui non passano da sole: prima fai un backup (Archivio › nuvola), poi ripristinalo nell’app.' : ''), 'Ho capito', false, 'Nascondi');
+    if (!ok) { homeNo = true; try { localStorage.setItem('scanner-no-home', '1'); } catch (e) {} show('installBtn', false); fitRecents(); }
+    return;
+  }
+  if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch (e) {} installEvt = null; show('installBtn', false); };
 
 
 /* ---------------- copia automatica su iCloud ---------------- */
@@ -3295,32 +3443,67 @@ $('#autoCloudBtn').onclick = async () => {
     return;
   }
   autoCloud = !autoCloud; syncAutoCloud(); try { localStorage.setItem('scanner-auto-cloud', autoCloud ? '1' : '0'); } catch (e) {}
-  toast(autoCloud ? 'Dopo ogni scansione ti propongo il salvataggio su iCloud' : 'Copia su iCloud disattivata');
+  cloudRender();
+  if (!autoCloud) { toast('Salvataggio su iCloud disattivato'); return; }
+  const old = docs.filter(d => docPages(d.id).length && !cloudList[d.id]);
+  if (old.length && await ask(old.length === 1 ? 'Attivato. Salvo su iCloud anche la scansione già in archivio?' : `Attivato. Salvo su iCloud anche le ${old.length} scansioni già in archivio?`, 'Sì, anche quelle', false, 'Solo le nuove')) {
+    for (const d of old) cloudList[d.id] = /^Fototessera/.test(d.name) ? 'jpg' : 'pdf';
+    lsSave('scanner-cloud-need', cloudList); $('#backupSheet').classList.add('hidden'); cloudOffer(true);
+  } else toast('Dopo ogni scansione ti propongo il salvataggio su iCloud');
 };
 syncAutoCloud();
+// scansioni non ancora arrivate su iCloud: restano segnate finché il salvataggio non va a buon fine
+let cloudList = lsJson('scanner-cloud-need', {}), cloudRunning = false;
+const cloudWait = () => folderApp || !autoCloud ? [] : Object.keys(cloudList).map(getDoc).filter(d => d && docPages(d.id).length);
+function cloudNeed(docId, jpg) { if (!autoCloud || folderApp || !docId) return; cloudList[docId] = jpg ? 'jpg' : 'pdf'; lsSave('scanner-cloud-need', cloudList); cloudRender(); }
+function cloudRender() {
+  const n = cloudWait().length;
+  $('#cloudSum').textContent = n === 1 ? '1 scansione non ancora salvata' : n + ' scansioni non ancora salvate';
+  $('#cloudNow').classList.toggle('hidden', !n);
+  $('#cloudChip span').textContent = n === 1 ? '1 scansione da salvare su iCloud' : n + ' scansioni da salvare su iCloud';
+  $('#cloudChip').classList.toggle('hidden', !n || cloudRunning);
+  if (iosWeb && !homeNo) $('#installBtn').classList.toggle('hidden', !!n); // un avviso alla volta
+  fitRecents();
+}
 async function cloudCopy(docId, jpg) {
   if (jpg) pcJpg(docId);
   if (!autoCloud) return;
   if (folderApp) { cloudSoon(docId, jpg); return; }
-  const d = getDoc(docId); if (!d || !docPages(d.id).length) return;
-  await new Promise(r => setTimeout(r, 300));
-  let file;
-  try {
-    if (jpg) { const p = docPages(d.id)[0]; file = new File([p.processed], fileBase(d.name) + '.jpg', { type: 'image/jpeg' }); }
-    else { busy('Preparo il PDF per iCloud…'); await raf(); file = new File([await buildPDF(d.id, null, null, true)], fileBase(d.name) + '.pdf', { type: 'application/pdf' }); }
-  } catch (e) { toast(e.message); return; } finally { busy(false); }
-  // serve un tocco per aprire il menu (regola di iPhone): lo chiedo con un pulsante chiaro
-  if (!(await ask(`Copia “${file.name}” su iCloud: nel menu scegli “Salva su File”, poi Scrivania › Scansioni.`, 'Salva su iCloud', false))) return;
-  if (!(await shareFiles([file]))) { download(file, file.name); toast('File scaricato'); }
+  cloudNeed(docId, jpg); cloudOffer();
 }
+// propone in un colpo solo tutte quelle in attesa
+async function cloudOffer(asked) {
+  if (cloudRunning) return; cloudRunning = true; cloudRender();
+  try {
+    // il file deve avere il nome giusto: aspetto che il documento sia riconosciuto
+    for (let t = 0; t < 40 && cloudWait().some(d => naming.has(d.id)); t++) await new Promise(r => setTimeout(r, 400));
+    await new Promise(r => setTimeout(r, asked ? 0 : 300));
+    // se intanto stai già facendo altro non ti interrompo: resta in attesa
+    if (!asked && (document.hidden || picking() || ['modal', 'busy', 'scanSheet', 'sheet', 'idphoto', 'signer', 'editor'].some(vis))) return;
+    const list = cloudWait().slice(0, 20), files = [], used = new Set(); if (!list.length) return;
+    try {
+      busy(list.length === 1 ? 'Preparo il file per iCloud…' : `Preparo ${list.length} file per iCloud…`); await raf();
+      for (const d of list) {
+        const jpg = cloudList[d.id] === 'jpg', ext = jpg ? '.jpg' : '.pdf'; let base = fileBase(d.name), k = 2;
+        while (used.has(base.toLowerCase())) base = `${fileBase(d.name)} (${k++})`; used.add(base.toLowerCase());
+        files.push(new File([jpg ? docPages(d.id)[0].processed : await buildPDF(d.id, null, null, true)], base + ext, { type: jpg ? 'image/jpeg' : 'application/pdf' }));
+      }
+    } catch (e) { toast(e.message); return; } finally { busy(false); }
+    const what = files.length === 1 ? `“${files[0].name}”` : files.length + ' scansioni';
+    // serve un tocco per aprire il menu (regola di iPhone)
+    let r = 'stop';
+    if (await ask(`Salvare ${what} su iCloud? Nel menu tocca “Salva su File” e scegli Scrivania › Scansioni.`, 'Salva su iCloud', false, 'Più tardi')) r = await shareFiles(files);
+    if (r === 'no' || r === 'tap') { files.forEach((f, i) => setTimeout(() => download(f, f.name), i * 350)); r = 'ok'; toast(files.length > 1 ? 'File scaricati' : 'File scaricato'); }
+    if (r === 'ok') { for (const d of list) delete cloudList[d.id]; lsSave('scanner-cloud-need', cloudList); }
+  } finally { cloudRunning = false; cloudRender(); }
+}
+$('#cloudChip').onclick = () => cloudOffer(true);
+$('#cloudNow').onclick = () => { $('#backupSheet').classList.add('hidden'); cloudOffer(true); };
 
 /* ---------------- app iPhone: cartella collegata ---------------- */
 // Nell'app ogni scansione finisce da sola nella cartella scelta, e i PDF della cartella
 // che mancano nell'archivio rientrano da soli: così anche se l'app si svuota non si perde nulla.
-const folderApp = !!(window.webkit && webkit.messageHandlers && webkit.messageHandlers.cloud);
 const folderCall = m => webkit.messageHandlers.cloud.postMessage(m);
-const lsJson = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
-const lsSave = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 let folderAt = lsJson('scanner-folder-at', {}), folderFiles = lsJson('scanner-folder-files', {}), folderSeen = new Set(lsJson('scanner-folder-seen', []));
 let folderBusy = false; const folderT = {};
 const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(s); };
@@ -3444,7 +3627,7 @@ async function pcOpen(link) {
   } catch (e) { peer.destroy(); throw e; }
 }
 async function pcSend(l, d, onStep) {
-  const at = pcSig(d), jpg = (pc.jpg || []).includes(d.id);
+  const mine = pc, at = pcSig(d), jpg = (pc.jpg || []).includes(d.id);
   const blob = jpg ? docPages(d.id)[0].processed : await buildPDF(d.id, null, null, true), tid = PCLink.nonce();
   await new Promise((res, rej) => {
     let t; const alive = () => { clearTimeout(t); t = setTimeout(() => rej(new Error('Il PC non risponde')), 45000); }; alive();
@@ -3457,7 +3640,7 @@ async function pcSend(l, d, onStep) {
       await l.ch.json({ t: 'end' });
     })().catch(e => end(rej, e));
   });
-  if (pc) { pc.at[d.id] = at; lsSave('scanner-pc', pc); }
+  if (pc && pc === mine) { pc.at[d.id] = at; lsSave('scanner-pc', pc); }
 }
 async function pcRun() {
   if (!pc) return;
@@ -3575,26 +3758,57 @@ swipeBack($('#viewer'), () => closeViewer(), t => Z.s <= 1 && (t.clientX < 30 ||
 /* ---------------- backup su iCloud / File ---------------- */
 const ZIP_SRC = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
 async function getZip() { if (!window.JSZip) await loadScript(ZIP_SRC); return window.JSZip; }
-$('#backupBtn').onclick = () => { pcRender(); $('#backupSheet').classList.remove('hidden'); };
+// zip senza compressione (le foto sono già compresse), una pagina alla volta: il telefono non deve tenere tutto in memoria
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c; } return t; })();
+async function zipStore(list, step) {
+  const te = new TextEncoder(), parts = [], cd = []; let at = 0, cdLen = 0;
+  for (let i = 0; i < list.length; i++) {
+    const [name, blob] = list[i], u = new Uint8Array(await blob.arrayBuffer()), nm = te.encode(name);
+    let c = 0xFFFFFFFF; for (let k = 0; k < u.length; k++) c = CRC[(c ^ u[k]) & 255] ^ (c >>> 8); c = (c ^ 0xFFFFFFFF) >>> 0;
+    const h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x800, true); h.setUint16(12, 0x21, true); h.setUint32(14, c, true); h.setUint32(18, u.length, true); h.setUint32(22, u.length, true); h.setUint16(26, nm.length, true);
+    const e = new DataView(new ArrayBuffer(46)); e.setUint32(0, 0x02014b50, true); e.setUint16(4, 20, true); e.setUint16(6, 20, true); e.setUint16(8, 0x800, true); e.setUint16(14, 0x21, true); e.setUint32(16, c, true); e.setUint32(20, u.length, true); e.setUint32(24, u.length, true); e.setUint16(28, nm.length, true); e.setUint32(42, at, true);
+    parts.push(h.buffer, nm, blob); cd.push(e.buffer, nm); at += 30 + nm.length + u.length; cdLen += 46 + nm.length;
+    if (at > 4e9 || i > 65000) throw new Error('archivio troppo grande per un solo file');
+    if (step && !(i % 8)) { step(i / list.length); await raf(); }
+  }
+  const z = new DataView(new ArrayBuffer(22)); z.setUint32(0, 0x06054b50, true); z.setUint16(8, list.length, true); z.setUint16(10, list.length, true); z.setUint32(12, cdLen, true); z.setUint32(16, at, true);
+  return new Blob([...parts, ...cd, z.buffer], { type: 'application/zip' });
+}
+// legge uno zip a pezzi; quelli compressi da altri programmi passano da JSZip
+async function zipOpen(f) {
+  const tail = new DataView(await f.slice(Math.max(0, f.size - 66000)).arrayBuffer()); let p = tail.byteLength - 22;
+  while (p >= 0 && tail.getUint32(p, true) !== 0x06054b50) p--;
+  if (p < 0) throw new Error('non è un backup di Scanner');
+  const n = tail.getUint16(p + 10, true), size = tail.getUint32(p + 12, true), off = tail.getUint32(p + 16, true);
+  const c = new DataView(await f.slice(off, off + size).arrayBuffer()), td = new TextDecoder(), map = new Map(); let q = 0, packed = false;
+  for (let i = 0; i < n; i++) {
+    const nl = c.getUint16(q + 28, true); if (c.getUint16(q + 10, true)) packed = true;
+    map.set(td.decode(new Uint8Array(c.buffer, q + 46, nl)), { len: c.getUint32(q + 20, true), at: c.getUint32(q + 42, true) });
+    q += 46 + nl + c.getUint16(q + 30, true) + c.getUint16(q + 32, true);
+  }
+  if (packed) { const Z = await getZip(), z = await Z.loadAsync(f); return async name => { const e = z.file(name); return e ? e.async('arraybuffer') : null; }; }
+  return async name => { const e = map.get(name); if (!e) return null; const h = new DataView(await f.slice(e.at, e.at + 30).arrayBuffer()), s = e.at + 30 + h.getUint16(26, true) + h.getUint16(28, true); return f.slice(s, s + e.len).arrayBuffer(); };
+}
+$('#backupBtn').onclick = () => {
+  let t = 0; try { t = +localStorage.getItem('scanner-backup-at') || 0; } catch (e) {}
+  $('#backupSum').textContent = 'Un unico file con tutte le scansioni' + (t ? ' · ultimo: ' + new Date(t).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' }) : '. Scegli “Salva su File” → iCloud Drive');
+  cloudRender(); pcRender(); $('#backupSheet').classList.remove('hidden'); };
 $('#backupSheet').onclick = e => { if (e.target.id === 'backupSheet') $('#backupSheet').classList.add('hidden'); };
 $('#backupMake').onclick = async () => {
   const live = docs.filter(d => docPages(d.id).length);
   if (!live.length) { toast('Nessuna scansione da salvare'); return; }
   busy('Preparo il backup…');
   try {
-    const JSZip = await getZip(), zip = new JSZip();
-    const meta = { app: 'scanner', version: 1, created: Date.now(), docs: live, pages: [] };
+    const meta = { app: 'scanner', version: 1, created: Date.now(), docs: live, pages: [] }, list = [];
     for (const d of live) for (const p of docPages(d.id)) {
       const { original, processed, ...rest } = p;
-      meta.pages.push(rest);
-      zip.file(`pagine/${p.id}-originale.jpg`, original);
-      zip.file(`pagine/${p.id}.jpg`, processed);
+      meta.pages.push(rest); list.push([`pagine/${p.id}-originale.jpg`, original], [`pagine/${p.id}.jpg`, processed]);
     }
-    zip.file('scanner.json', JSON.stringify(meta));
-    const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE', mimeType: 'application/zip' });
+    list.push(['scanner.json', new Blob([JSON.stringify(meta)])]);
+    const blob = await zipStore(list, k => busy(`Preparo il backup… ${Math.round(k * 100)}%`));
     const file = new File([blob], `Scanner backup ${todayStr()}.zip`, { type: 'application/zip' });
     busy(false);
-    if (!(await shareFiles([file]))) { download(file, file.name); toast('Backup scaricato'); }
+    if ((await deliver([file], 'Backup', true)) === 'ok') { try { localStorage.setItem('scanner-backup-at', Date.now()); } catch (e) {} }
     $('#backupSheet').classList.add('hidden');
   } catch (e) { toast('Backup non riuscito: ' + e.message); }
   finally { busy(false); }
@@ -3604,20 +3818,25 @@ $('#restoreInput').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   busy('Ripristino…');
   try {
-    const JSZip = await getZip(), zip = await JSZip.loadAsync(f);
-    const mf = zip.file('scanner.json'); if (!mf) throw new Error('non è un backup di Scanner');
-    const meta = JSON.parse(await mf.async('string'));
-    let nd = 0, np = 0;
-    for (const d of meta.docs || []) if (!getDoc(d.id)) { docs.push(d); await safe(store.put('docs', d)); nd++; }
-    for (const p of meta.pages || []) {
-      if (pages.some(x => x.id === p.id)) continue;
-      const o = zip.file(`pagine/${p.id}-originale.jpg`), q = zip.file(`pagine/${p.id}.jpg`);
-      if (!o || !q) continue;
-      const page = { ...p, original: new Blob([await o.async('arraybuffer')], { type: 'image/jpeg' }), processed: new Blob([await q.async('arraybuffer')], { type: 'image/jpeg' }) };
-      pages.push(page); await safe(store.put('pages', page)); np++;
+    const get = await zipOpen(f), mf = await get('scanner.json'); if (!mf) throw new Error('non è un backup di Scanner');
+    const meta = JSON.parse(new TextDecoder().decode(mf)), back = []; let nd = 0, np = 0, k = 0;
+    for (const d of meta.docs || []) {
+      const t = trash.find(x => x.id === d.id);
+      if (t) { await restoreDoc(t); nd++; } // era nel cestino: torna in archivio, senza doppioni
+      else if (!getDoc(d.id)) { delete d.deletedAt; docs.push(d); back.push(d); }
     }
+    for (const p of meta.pages || []) {
+      if (!(k++ % 5)) { busy(`Ripristino… ${Math.round(k / meta.pages.length * 100)}%`); await raf(); }
+      if (pages.some(x => x.id === p.id) || !getDoc(p.docId)) continue;
+      const o = await get(`pagine/${p.id}-originale.jpg`), q = await get(`pagine/${p.id}.jpg`);
+      if (!o || !q) continue;
+      const page = { ...p, original: new Blob([o], { type: 'image/jpeg' }), processed: new Blob([q], { type: 'image/jpeg' }) };
+      pages.push(page); await putPage(page); np++;
+    }
+    for (const d of back) if (docPages(d.id).length) { await safe(store.put('docs', d)); nd++; } else docs = docs.filter(x => x !== d); // le sue pagine ora stanno in altri documenti
+    indexSoon();
     $('#backupSheet').classList.add('hidden'); renderAll();
-    toast(nd || np ? `Ripristinati ${nd} documenti (${np} pagine)` : 'Tutto era già presente');
+    toast(nd || np ? `Ripristinati: ${nd === 1 ? '1 documento' : nd + ' documenti'}${np ? ` (${np === 1 ? '1 pagina' : np + ' pagine'})` : ''}` : 'Tutto era già presente');
   } catch (e) { toast('Ripristino non riuscito: ' + e.message); }
   finally { busy(false); }
 };
@@ -3628,21 +3847,30 @@ if ('serviceWorker' in navigator) {
   // con internet, scarica in anticipo le librerie usate dopo (PDF, backup), così funzionano anche offline
   window.addEventListener('load', () => setTimeout(() => {
     if (!navigator.onLine) return;
-    [PDFJS_SRC, PDFJS_WORKER, ZIP_SRC, PPTX_SRC, MP_FACE, MP_BASE + '/vision_bundle.mjs'].forEach(u => fetch(u, { mode: 'cors' }).catch(() => {}));
+    [JSPDF_SRC, TESS_SRC, PDFJS_SRC, PDFJS_WORKER, ZIP_SRC, PPTX_SRC, MP_FACE, MP_BASE + '/vision_bundle.mjs'].forEach(u => fetch(u, { mode: 'cors' }).catch(() => {}));
   }, 5000));
 }
 
 /* ---------------- aggiornamento automatico ---------------- */
-(async () => {
+// la pagina si ricarica solo quando non stai facendo niente: mai con una scansione aperta
+let pickAt = 0; const picking = () => Date.now() - pickAt < 180000;
+for (const i of document.querySelectorAll('input[type=file]')) { i.addEventListener('click', () => { pickAt = Date.now(); }); i.addEventListener('change', () => { pickAt = 0; }); i.addEventListener('cancel', () => { pickAt = 0; }); }
+const idle = () => !anyOpen() && !vis('modal') && !vis('busy') && !picking() && !naming.size && !pcRunning && !cloudRunning;
+let updAt = 0, updT = 0;
+async function checkUpdate() {
+  if (Date.now() - updAt < 18e5) return; updAt = Date.now();
   try {
     const t = await (await fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' })).text();
     const m = t.match(/APP_VERSION = '(\d+)'/);
-    if (m && m[1] !== APP_VERSION) {
-      let seen = null; try { seen = sessionStorage.getItem('upd' + m[1]); sessionStorage.setItem('upd' + m[1], '1'); } catch (_) {}
-      if (!seen) location.replace(location.pathname + '?v=' + m[1]);
-    }
-  } catch (_) {}
-})();
+    if (!m || +m[1] <= +APP_VERSION) return;
+    let seen = null; try { seen = sessionStorage.getItem('upd' + m[1]); } catch (_) {}
+    if (seen) return;
+    const go = () => { if (!idle()) return; clearInterval(updT); try { sessionStorage.setItem('upd' + m[1], '1'); } catch (_) {} location.replace(location.pathname + '?v=' + m[1]); };
+    clearInterval(updT); updT = setInterval(go, 2000); go();
+  } catch (_) { updAt = 0; }
+}
+checkUpdate();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
 
 /* ---------------- avvio ---------------- */
 (async () => {
@@ -3652,6 +3880,7 @@ if ('serviceWorker' in navigator) {
   if (navigator.storage && navigator.storage.persist) safe(navigator.storage.persist());
   const readPages = await safe(store.all('pages')), readDocs = await safe(store.all('docs'));
   const readOk = !store.db || (readPages && readDocs); // se la lettura non riesce non si tocca nulla: un riavvio la rifà
+  if (!readOk) toast('Non riesco a leggere l’archivio: chiudi Scanner e riaprilo. Le scansioni non sono perse');
   pages = readPages || []; docs = readDocs || [];
   trash = docs.filter(d => d.deletedAt); docs = docs.filter(d => !d.deletedAt);
   for (const d of trash.slice()) if (daysLeft(d) <= 0) await purgeDoc(d); // passati 30 giorni: via per sempre
@@ -3670,7 +3899,7 @@ if ('serviceWorker' in navigator) {
   if (readOk) for (const d of [...docs]) if (!docPages(d.id).length) { docs = docs.filter(x => x !== d); safe(store.del('docs', d.id)); }
   if (currentId && !getDoc(currentId)) currentId = null;
   renderHome();
-  pcRender(); pcSoon(3000); // scansioni rimaste in attesa del PC
+  cloudRender(); pcRender(); pcSoon(3000); // scansioni rimaste in attesa del PC
   indexSoon(6000); // legge con calma il testo delle pagine per la ricerca
 })();
 </script>
