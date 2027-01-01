@@ -2,7 +2,7 @@
   "name": "Scanner",
   "short_name": "Scanner",
   "description": "Scanner di documenti: tutto resta sul telefono, senza pubblicità.",
-  "id": "./",
+  "id": "scanner",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
